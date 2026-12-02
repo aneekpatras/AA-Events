@@ -1,6 +1,5 @@
 /.phpunit.cache
 /node_modules
-/public/build
 /public/css/filament
 /public/fonts/filament
 /public/hot
@@ -24,3 +23,6 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+
+/vendor.zip
+/public/build.zip
