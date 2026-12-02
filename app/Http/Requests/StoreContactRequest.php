@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Rules\PakistaniPhone;
+use App\Rules\Fields;
 use App\Rules\Turnstile;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -16,10 +16,10 @@ class StoreContactRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'min:2', 'max:100'],
-            'email' => ['required', 'email:rfc', 'max:150'],
-            'phone' => ['nullable', 'string', 'max:25', new PakistaniPhone],
-            'message' => ['required', 'string', 'min:10', 'max:2000'],
+            'name' => Fields::name(),
+            'email' => Fields::email(true),
+            'phone' => Fields::phone(false),
+            'message' => ['required', 'string', 'min:10', 'max:1000'],
             'cf-turnstile-response' => [Turnstile::enabled() ? 'required' : 'nullable', new Turnstile],
             'website' => ['nullable'], // honeypot: handled silently in the controller (bots see a fake success)
         ];
@@ -27,10 +27,9 @@ class StoreContactRequest extends FormRequest
 
     public function messages(): array
     {
-        return [
+        return Fields::messages() + [
             'name.required' => 'Please tell us your name.',
             'email.required' => 'Please enter your email so we can reply.',
-            'email.email' => 'That email address does not look right.',
             'message.required' => 'Please write a short message.',
             'message.min' => 'Please write a little more (at least 10 characters).',
         ];

@@ -74,21 +74,21 @@
 
                     <div>
                         <label for="name" class="font-semibold">Your name <span class="text-maroon" aria-hidden="true">*</span></label>
-                        <input id="name" name="name" type="text" value="{{ old('name') }}" required autocomplete="name" class="{{ $field }}" @error('name') aria-invalid="true" @enderror>
+                        <input id="name" name="name" type="text" value="{{ old('name') }}" required maxlength="60" data-filter="name" autocomplete="name" class="{{ $field }}" @error('name') aria-invalid="true" @enderror>
                     </div>
                     <div class="grid gap-5 sm:grid-cols-2">
                         <div>
                             <label for="email" class="font-semibold">Email <span class="text-maroon" aria-hidden="true">*</span></label>
-                            <input id="email" name="email" type="email" value="{{ old('email') }}" required autocomplete="email" class="{{ $field }}" @error('email') aria-invalid="true" @enderror>
+                            <input id="email" name="email" type="email" maxlength="100" data-check="email" value="{{ old('email') }}" required autocomplete="email" class="{{ $field }}" @error('email') aria-invalid="true" @enderror>
                         </div>
                         <div>
                             <label for="phone" class="font-semibold">Phone / WhatsApp <span class="font-normal text-coffee-soft">(optional)</span></label>
-                            <input id="phone" name="phone" type="tel" inputmode="tel" value="{{ old('phone') }}" placeholder="0301-1234567" autocomplete="tel" class="{{ $field }}" @error('phone') aria-invalid="true" @enderror>
+                            <input id="phone" name="phone" value="{{ old('phone') }}" type="tel" inputmode="numeric" maxlength="13" data-filter="phone" data-check="phone" placeholder="03011234567" autocomplete="tel" class="{{ $field }}" @error('phone') aria-invalid="true" @enderror>
                         </div>
                     </div>
                     <div>
                         <label for="message" class="font-semibold">Your message <span class="text-maroon" aria-hidden="true">*</span></label>
-                        <textarea id="message" name="message" rows="5" required class="{{ $field }}" placeholder="Tell us about your event: date, area in Lahore and roughly how many guests." @error('message') aria-invalid="true" @enderror>{{ old('message') }}</textarea>
+                        <textarea id="message" name="message" rows="5" maxlength="1000" required class="{{ $field }}" placeholder="Tell us about your event: date, area in Lahore and roughly how many guests." @error('message') aria-invalid="true" @enderror>{{ old('message') }}</textarea>
                     </div>
                     @if (\App\Rules\Turnstile::enabled())<div class="cf-turnstile" data-sitekey="{{ config('aa.turnstile.site_key') }}"></div><script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>@endif
                     <button type="submit" class="btn btn-maroon w-full sm:w-auto">Send message</button>

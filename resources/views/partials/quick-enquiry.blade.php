@@ -18,36 +18,39 @@
         <span>Quick enquiry</span>
     </button>
 
-    <div x-show="open" x-cloak style="display:none" class="fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-6" @click.self="close()">
+    <div x-show="open" x-cloak style="display:none;height:100vh;height:100dvh" :style="vv" class="fixed inset-x-0 top-0 z-[80] flex items-end justify-center sm:items-center sm:p-6" @click.self="close()">
         <div x-show="open" class="absolute inset-0 bg-coffee/60 motion-reduce:transition-opacity" aria-hidden="true" @click="close()"
              x-transition:enter="transition-opacity duration-300 ease-out" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
              x-transition:leave="transition-opacity duration-200 ease-in" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"></div>
         <div x-show="open" x-trap.noscroll="open" id="qe-dialog" role="dialog" aria-modal="true" aria-labelledby="qe-title" aria-describedby="qe-intro"
-             class="relative max-h-[85dvh] w-full overflow-y-auto overscroll-contain rounded-t-[20px] bg-cream px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5 shadow-2xl sm:max-w-md sm:rounded-[14px] sm:px-7 sm:pb-7"
+             class="relative flex max-h-[calc(100%-1rem)] w-full flex-col overflow-hidden rounded-t-[20px] bg-cream shadow-2xl sm:max-w-md sm:rounded-[14px]"
              x-transition:enter="transition duration-300 ease-out motion-reduce:!transform-none" x-transition:enter-start="opacity-0 translate-y-full sm:translate-y-6 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
              x-transition:leave="transition duration-200 ease-in motion-reduce:!transform-none" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-full sm:translate-y-6 sm:scale-95">
-            <button type="button" @click="close()" aria-label="Close" class="absolute right-3 top-3 grid size-12 place-items-center rounded-full text-3xl leading-none text-coffee hover:bg-coffee/10"><span aria-hidden="true">&times;</span></button>
+            <div class="flex shrink-0 items-start justify-between gap-3 border-b border-coffee/10 px-5 pb-3 pt-4 sm:px-7 sm:pt-5">
+                <h2 id="qe-title" class="pt-1.5 font-serif text-2xl leading-tight text-maroon">{{ $site->qeTitle() }}</h2>
+                <button type="button" @click="close()" aria-label="Close" class="-mr-2 grid size-12 shrink-0 place-items-center rounded-full text-3xl leading-none text-coffee hover:bg-coffee/10"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div x-ref="body" data-lenis-prevent class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 sm:px-7 sm:pb-7" style="-webkit-overflow-scrolling:touch;overscroll-behavior:contain">
 
             <div x-show="!done">
-                <h2 id="qe-title" class="pr-12 font-serif text-2xl text-maroon">{{ $site->qeTitle() }}</h2>
-                <p id="qe-intro" class="mt-1 text-coffee-soft">{{ $site->qeIntro() }}</p>
-                <form class="mt-4 space-y-4" method="post" action="{{ route('quick-enquiry.store') }}" novalidate @submit.prevent="send()">
+                <p id="qe-intro" class="text-coffee-soft">{{ $site->qeIntro() }}</p>
+                <form class="mt-4 space-y-4" method="post" action="{{ route('quick-enquiry.store') }}" novalidate @submit.prevent="send()" @focusin="setTimeout(() => $event.target.scrollIntoView?.({ block: 'center' }), 300)">
                     @csrf
                     <input type="hidden" name="page_url" value="{{ url()->current() }}">
                     <div class="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true"><label>Leave this empty <input type="text" name="website" x-model="f.website" tabindex="-1" autocomplete="off"></label></div>
                     <div>
                         <label for="qe-name" class="block font-semibold">Full name <span class="text-maroon" aria-hidden="true">*</span></label>
-                        <input id="qe-name" name="name" value="{{ old('name') }}" type="text" x-model="f.name" required maxlength="100" autocomplete="name" class="{{ $qeInput }}" :aria-invalid="!!err.name" :aria-describedby="err.name ? 'qe-name-err' : null">
+                        <input id="qe-name" name="name" value="{{ old('name') }}" type="text" x-model="f.name" required maxlength="60" data-filter="name" autocomplete="name" class="{{ $qeInput }}" :aria-invalid="!!err.name" :aria-describedby="err.name ? 'qe-name-err' : null">
                         <p id="qe-name-err" x-show="err.name" x-text="err.name" class="mt-1 text-sm text-red-700"></p>
                     </div>
                     <div>
                         <label for="qe-phone" class="block font-semibold">Phone / WhatsApp <span class="text-maroon" aria-hidden="true">*</span></label>
-                        <input id="qe-phone" name="phone" value="{{ old('phone') }}" type="tel" inputmode="tel" x-model="f.phone" required maxlength="25" placeholder="0301-1234567" autocomplete="tel" class="{{ $qeInput }}" :aria-invalid="!!err.phone" :aria-describedby="err.phone ? 'qe-phone-err' : null">
+                        <input id="qe-phone" name="phone" value="{{ old('phone') }}" x-model="f.phone" required type="tel" inputmode="numeric" maxlength="13" data-filter="phone" data-check="phone" placeholder="03011234567" autocomplete="tel" class="{{ $qeInput }}" :aria-invalid="!!err.phone" :aria-describedby="err.phone ? 'qe-phone-err' : null">
                         <p id="qe-phone-err" x-show="err.phone" x-text="err.phone" class="mt-1 text-sm text-red-700"></p>
                     </div>
                     <div>
                         <label for="qe-email" class="block font-semibold">Email <span class="font-normal text-coffee-soft">(optional)</span></label>
-                        <input id="qe-email" name="email" value="{{ old('email') }}" type="email" inputmode="email" x-model="f.email" maxlength="150" autocomplete="email" class="{{ $qeInput }}" :aria-invalid="!!err.email" :aria-describedby="err.email ? 'qe-email-err' : null">
+                        <input id="qe-email" name="email" value="{{ old('email') }}" type="email" inputmode="email" x-model="f.email" maxlength="100" data-check="email" autocomplete="email" class="{{ $qeInput }}" :aria-invalid="!!err.email" :aria-describedby="err.email ? 'qe-email-err' : null">
                         <p id="qe-email-err" x-show="err.email" x-text="err.email" class="mt-1 text-sm text-red-700"></p>
                     </div>
                     <div>
@@ -58,7 +61,7 @@
                         </select>
                         <div x-show="f.event_type === 'other'" style="display:none" x-cloak class="mt-3">
                             <label for="qe-type-other" class="block font-semibold">What kind of event?</label>
-                            <input id="qe-type-other" name="event_type_other" type="text" x-model="f.event_type_other" maxlength="80" class="{{ $qeInput }}">
+                            <input id="qe-type-other" name="event_type_other" type="text" x-model="f.event_type_other" maxlength="60" class="{{ $qeInput }}">
                         </div>
                     </div>
                     @if (\App\Rules\Turnstile::enabled())
@@ -73,6 +76,7 @@
                 <p class="font-serif text-2xl text-maroon">Thank you! We will contact you soon.</p>
                 <a :href="cfg.wa" target="_blank" rel="noopener" class="btn btn-gold mt-5 w-full">Chat on WhatsApp</a>
             </div>
+            </div>{{-- /scroll body --}}
         </div>
     </div>
 </div>
@@ -80,10 +84,17 @@
 <script>
 document.addEventListener('alpine:init', () => {
     Alpine.data('quickEnquiry', (cfg) => ({
-        cfg, open: false, done: false, sending: false, err: {},
+        cfg, open: false, done: false, sending: false, err: {}, vv: '',
         f: { name: '', phone: '', email: '', event_type: '', event_type_other: '', website: '' },
         ctx: null, closeTimer: null,
+        syncVv() {
+            const v = window.visualViewport;
+            this.vv = this.open && v ? `height:${Math.round(v.height)}px;top:${Math.round(v.offsetTop)}px` : '';
+        },
         init() {
+            if (window.visualViewport) {
+                ['resize', 'scroll'].forEach((ev) => window.visualViewport.addEventListener(ev, () => this.open && this.syncVv()));
+            }
             if (!cfg.auto || this.seen()) return;
             let left = cfg.delay * 1000, started = 0, t = null, tries = 0;
             const fire = () => {
@@ -106,10 +117,10 @@ document.addEventListener('alpine:init', () => {
             window.__aaQeShown = true; this.shown = true;
             try { localStorage.setItem('aa_qe_seen', String(Date.now())); } catch (e) {}
         },
-        show() { this.mark(); this.reset(); this.open = true; window.dispatchEvent(new Event('lenis:stop')); },
+        show() { this.mark(); this.reset(); this.open = true; this.syncVv(); window.dispatchEvent(new Event('lenis:stop')); },
         openByUser() { if (this.open) return; this.sound('pop'); this.show(); },
         close() {
-            clearTimeout(this.closeTimer); this.mark(); this.open = false; window.dispatchEvent(new Event('lenis:start'));
+            clearTimeout(this.closeTimer); this.mark(); this.open = false; this.vv = ''; window.dispatchEvent(new Event('lenis:start'));
             this.$nextTick(() => this.$refs.btn.focus());
         },
         reset() { clearTimeout(this.closeTimer); this.done = false; this.sending = false; this.err = {}; },
@@ -131,8 +142,10 @@ document.addEventListener('alpine:init', () => {
         async send() {
             if (this.sending) return;
             this.err = {};
-            if (this.f.name.trim().length < 2) this.err.name = 'Please enter your name.';
+            if (this.f.name.trim().length < 2) this.err.name = 'Please enter your full name (at least 2 letters).';
+            else if (!/^[\p{L}\s.'\-]+$/u.test(this.f.name)) this.err.name = 'The name can only have letters, spaces, dots, apostrophes and hyphens.';
             if (!this.f.phone.trim()) this.err.phone = 'Please enter your phone number.';
+            else if (!/^(03\d{9}|\+?923\d{9})$/.test(this.f.phone.trim())) this.err.phone = 'Enter a mobile number like 03011234567.';
             if (Object.keys(this.err).length) return;
             this.sending = true;
             try {

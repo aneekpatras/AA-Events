@@ -59,7 +59,7 @@ class DesignRoundTest extends TestCase
         $css = file_get_contents(resource_path('css/app.css'));
         $this->assertStringNotContainsString('scale(1.22)', $css);
         $this->assertMatchesRegularExpression('/\.hero-text\s*\{[^}]*text-shadow/', $css);
-        $this->assertStringContainsString('width: max(100cqw, 177.78cqh)', $css, 'cover sizing kept');
+        $this->assertStringContainsString('width: 177.78vh; min-width: 100%', $css, 'cover sizing kept');
     }
 
     public function test_without_an_uploaded_file_the_youtube_video_is_used(): void

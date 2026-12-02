@@ -51,18 +51,18 @@
                     <h2 class="text-2xl">1. Your details</h2>
                     <div>
                         <label for="name" class="{{ $label }}">Full name <span class="text-maroon" aria-hidden="true">*</span></label>
-                        <input id="name" name="name" type="text" value="{{ old('name') }}" required autocomplete="name" class="{{ $input }}" @error('name') aria-invalid="true" aria-describedby="name-error" @enderror>
+                        <input id="name" name="name" type="text" value="{{ old('name') }}" required maxlength="60" data-filter="name" autocomplete="name" class="{{ $input }}" @error('name') aria-invalid="true" aria-describedby="name-error" @enderror>
                         <x-field-error name="name"/>
                     </div>
                     <div class="grid gap-5 sm:grid-cols-2">
                         <div>
                             <label for="phone" class="{{ $label }}">Phone / WhatsApp <span class="text-maroon" aria-hidden="true">*</span></label>
-                            <input id="phone" name="phone" type="tel" inputmode="tel" value="{{ old('phone') }}" required placeholder="0301-1234567" autocomplete="tel" class="{{ $input }}" @error('phone') aria-invalid="true" aria-describedby="phone-error" @enderror>
+                            <input id="phone" name="phone" value="{{ old('phone') }}" required type="tel" inputmode="numeric" maxlength="13" data-filter="phone" data-check="phone" placeholder="03011234567" autocomplete="tel" class="{{ $input }}" @error('phone') aria-invalid="true" aria-describedby="phone-error" @enderror>
                             <x-field-error name="phone"/>
                         </div>
                         <div>
                             <label for="email" class="{{ $label }}">Email <span class="font-normal text-coffee-soft">(optional)</span></label>
-                            <input id="email" name="email" type="email" inputmode="email" value="{{ old('email') }}" autocomplete="email" class="{{ $input }}" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
+                            <input id="email" name="email" type="email" inputmode="email" maxlength="100" data-check="email" value="{{ old('email') }}" autocomplete="email" class="{{ $input }}" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
                             <x-field-error name="email"/>
                         </div>
                     </div>
@@ -90,7 +90,7 @@
                     </div>
                     <div x-show="eventType === 'other'" x-cloak>
                         <label for="event_type_other" class="{{ $label }}">What kind of event? <span class="text-maroon" aria-hidden="true">*</span></label>
-                        <input id="event_type_other" name="event_type_other" type="text" value="{{ old('event_type_other') }}" maxlength="80" class="{{ $input }}" @error('event_type_other') aria-invalid="true" aria-describedby="event_type_other-error" @enderror>
+                        <input id="event_type_other" name="event_type_other" type="text" value="{{ old('event_type_other') }}" maxlength="60" class="{{ $input }}" @error('event_type_other') aria-invalid="true" aria-describedby="event_type_other-error" @enderror>
                         <x-field-error name="event_type_other"/>
                     </div>
                     <div class="grid gap-5 sm:grid-cols-2">
@@ -104,19 +104,19 @@
                             <x-field-error name="area"/>
                             <div x-show="area === '__other'" x-cloak class="mt-3">
                                 <label for="area_other" class="{{ $label }}">Which area? <span class="text-maroon" aria-hidden="true">*</span></label>
-                                <input id="area_other" name="area_other" type="text" value="{{ old('area_other') }}" maxlength="80" class="{{ $input }}" @error('area_other') aria-invalid="true" aria-describedby="area_other-error" @enderror>
+                                <input id="area_other" name="area_other" type="text" value="{{ old('area_other') }}" maxlength="60" class="{{ $input }}" @error('area_other') aria-invalid="true" aria-describedby="area_other-error" @enderror>
                                 <x-field-error name="area_other"/>
                             </div>
                         </div>
                         <div>
                             <label for="guests" class="{{ $label }}">Number of guests <span class="text-maroon" aria-hidden="true">*</span></label>
-                            <input id="guests" name="guests" type="number" inputmode="numeric" min="1" max="5000" value="{{ old('guests') }}" required class="{{ $input }}" @error('guests') aria-invalid="true" aria-describedby="guests-error" @enderror>
+                            <input id="guests" name="guests" type="number" inputmode="numeric" min="1" max="50000" step="1" data-filter="int" data-int-max="50000" value="{{ old('guests') }}" required class="{{ $input }}" @error('guests') aria-invalid="true" aria-describedby="guests-error" @enderror>
                             <x-field-error name="guests"/>
                         </div>
                     </div>
                     <div>
                         <label for="venue" class="{{ $label }}">Venue name / address <span class="text-maroon" aria-hidden="true">*</span></label>
-                        <input id="venue" name="venue" type="text" value="{{ old('venue') }}" required placeholder="e.g. Marquee name, street, phase" autocomplete="street-address" class="{{ $input }}" @error('venue') aria-invalid="true" aria-describedby="venue-error" @enderror>
+                        <input id="venue" name="venue" type="text" maxlength="200" value="{{ old('venue') }}" required placeholder="e.g. Marquee name, street, phase" autocomplete="street-address" class="{{ $input }}" @error('venue') aria-invalid="true" aria-describedby="venue-error" @enderror>
                         <x-field-error name="venue"/>
                     </div>
                 </fieldset>
@@ -126,7 +126,7 @@
                     <legend class="sr-only">Special notes</legend>
                     <h2 class="text-2xl">3. Anything else? <span class="text-base font-normal text-coffee-soft">(optional)</span></h2>
                     <label for="notes" class="sr-only">Special notes</label>
-                    <textarea id="notes" name="notes" rows="4" maxlength="1500" class="{{ $input }}" placeholder="Timing, theme, allergies…">{{ old('notes') }}</textarea>
+                    <textarea id="notes" name="notes" rows="4" maxlength="1000" class="{{ $input }}" placeholder="Timing, theme, allergies…">{{ old('notes') }}</textarea>
                 </fieldset>
 
                 {{-- 4. Price estimate (optional): closed until the visitor opens it; open again if drinks were chosen or had an error --}}

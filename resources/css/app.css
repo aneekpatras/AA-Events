@@ -149,13 +149,13 @@
 @media (prefers-reduced-motion: reduce) { [data-rise] { animation: none; } }
 
 /* Hero background video: scaled like object-fit: cover at any size (even 360px portrait). Invisible until YouTube reports "playing". */
-.hero-video { position: absolute; inset: 0; overflow: hidden; container-type: size; opacity: 0; transition: opacity 1.4s ease; pointer-events: none; }
+.hero-video { position: absolute; inset: 0; overflow: hidden; background: transparent; opacity: 0; transition: opacity 1.4s ease; pointer-events: none; }
 .hero-video.is-playing, .hero-video-file.is-playing { opacity: 1; }
 .hero-video-file { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1s ease; pointer-events: none; }
 .hero-video iframe {
-    position: absolute; top: 50%; left: 50%; border: 0; pointer-events: none;
-    width: max(100cqw, 177.78cqh); height: max(100cqh, 56.25cqw);
-    transform: translate(-50%, -50%); /* plain cover sizing, no extra zoom */
+    position: absolute; top: 50%; left: 50%; border: 0; pointer-events: none; max-width: none;
+    width: 177.78vh; min-width: 100%; height: 56.25vw; min-height: 100%; /* fallback; the script sets exact pixel sizes (16:9 cover) */
+    transform: translate(-50%, -50%);
 }
 @media (prefers-reduced-motion: reduce) { .hero-video, .hero-video-file { display: none; } }
 

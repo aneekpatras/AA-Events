@@ -136,8 +136,8 @@ function loadHeroVideo() {
         if (document.hidden) return document.addEventListener('visibilitychange', () => !document.hidden && start(), { once: true });
 
         const params = new URLSearchParams({
-            autoplay: 1, mute: 1, controls: 0, loop: 1, playlist: id, playsinline: 1, modestbranding: 1,
-            rel: 0, disablekb: 1, iv_load_policy: 3, fs: 0, cc_load_policy: 0, enablejsapi: 1, origin: location.origin, vq: 'hd1080',
+            autoplay: 1, mute: 1, loop: 1, playlist: id, controls: 0, playsinline: 1, rel: 0, modestbranding: 1,
+            disablekb: 1, iv_load_policy: 3, fs: 0, cc_load_policy: 0, enablejsapi: 1, origin: location.origin,
         });
         frame = document.createElement('iframe');
         frame.src = `https://www.youtube-nocookie.com/embed/${id}?${params}`;
@@ -146,12 +146,23 @@ function loadHeroVideo() {
         frame.title = 'Background video';
         frame.tabIndex = -1;
         frame.setAttribute('aria-hidden', 'true');
+        frame.style.pointerEvents = 'none';
+        const cover = () => {
+            const w = box.clientWidth, h = box.clientHeight;
+            if (!w || !h) return;
+            const fw = Math.ceil(Math.max(w, h * 16 / 9) * 1.04); // 4% overscan hides any edge or player chrome
+            frame.style.width = fw + 'px';
+            frame.style.height = Math.ceil(fw * 9 / 16) + 'px';
+        };
+        cover();
+        new ResizeObserver(cover).observe(box);
         box.appendChild(frame);
 
         // Fade the video in only once YouTube says it is really playing; otherwise the poster simply stays.
         const onMessage = (e) => {
             if (e.source !== frame?.contentWindow) return;
             let d; try { d = JSON.parse(e.data); } catch (err) { return; }
+            if (d.event === 'onError') { window.removeEventListener('message', onMessage); frame?.remove(); frame = null; return; } // unavailable or embedding blocked: keep the poster
             const state = d.event === 'onStateChange' ? d.info : d.info?.playerState;
             if (state === 1 && !playing) { playing = true; box.classList.add('is-playing'); send('setPlaybackQuality', 'hd1080'); }
         };
@@ -194,3 +205,74 @@ document.addEventListener('DOMContentLoaded', () => {
     watchHeroFile();
     loadMotion();
 });
+
+/* ---------- Form input rules (client side). The server rules are the source of truth. ---------- */
+(() => {
+    const cleaners = {
+        name: (v) => v.replace(/[^\p{L}\s.'\-]/gu, ''),
+        phone: (v) => (v.trimStart().startsWith('+') ? '+' : '') + v.replace(/\D/g, ''),
+        int: (v) => v.replace(/\D/g, '').slice(0, 5),
+    };
+    const PHONE_OK = /^(03\d{9}|\+?923\d{9})$/;
+
+    // One inline message per field, created on demand and linked with aria-describedby.
+    const showError = (el, text) => {
+        const id = (el.id || el.name) + '-client-error';
+        let p = document.getElementById(id);
+        if (!text) {
+            if (p) p.remove();
+            if (el.hasAttribute('data-client-invalid')) {
+                el.removeAttribute('data-client-invalid'); el.removeAttribute('aria-invalid');
+                if (el.getAttribute('aria-describedby') === id) el.removeAttribute('aria-describedby');
+            }
+            return;
+        }
+        if (!p) {
+            p = document.createElement('p');
+            p.id = id; p.className = 'mt-1.5 text-sm font-medium text-red-700'; p.setAttribute('role', 'alert');
+            el.insertAdjacentElement('afterend', p);
+        }
+        p.textContent = text;
+        el.setAttribute('data-client-invalid', '');
+        el.setAttribute('aria-invalid', 'true');
+        el.setAttribute('aria-describedby', id);
+    };
+
+    const refresh = (el) => {
+        if (el.dataset.intMax) {
+            const max = parseInt(el.dataset.intMax, 10);
+            showError(el, el.value !== '' && Number(el.value) > max ? `Guests can be at most ${max.toLocaleString('en-US')}. For a bigger event, message us on WhatsApp.` : '');
+        }
+    };
+
+    document.addEventListener('input', (e) => {
+        const el = e.target;
+        const kind = el.dataset && el.dataset.filter;
+        if (!kind || !cleaners[kind]) return;
+        const clean = cleaners[kind](el.value);
+        if (clean !== el.value) {
+            el.value = clean;
+            el.dispatchEvent(new Event('input', { bubbles: true })); // keeps Alpine x-model in step
+        }
+        refresh(el);
+        if (el.dataset.check === 'phone' && el.hasAttribute('data-client-invalid') && PHONE_OK.test(el.value)) showError(el, '');
+    });
+
+    // Guests: no e, E, +, -, . or comma while typing; paste only if it is digits.
+    document.addEventListener('keydown', (e) => {
+        const el = e.target;
+        if (el.dataset && el.dataset.filter === 'int' && /^[eE+\-.,]$/.test(e.key)) e.preventDefault();
+    });
+    document.addEventListener('paste', (e) => {
+        const el = e.target;
+        if (el.dataset && el.dataset.filter === 'int' && /\D/.test((e.clipboardData || window.clipboardData).getData('text').trim())) e.preventDefault();
+    });
+
+    document.addEventListener('focusout', (e) => {
+        const el = e.target;
+        if (!el.dataset || !el.dataset.check) return;
+        const v = el.value.trim();
+        if (el.dataset.check === 'phone') showError(el, v !== '' && !PHONE_OK.test(v) ? 'Enter a mobile number like 03011234567.' : '');
+        if (el.dataset.check === 'email') showError(el, v !== '' && (v.length > 100 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) ? 'That email address does not look right.' : '');
+    });
+})();

@@ -31,17 +31,27 @@ class BookingForm
                 TextInput::make('advance_note')->label('Note about the payment')->maxLength(200)->helperText('Example: "JazzCash, receipt on WhatsApp".'),
             ]),
             Section::make('Customer')->columns(3)->schema([
-                TextInput::make('name')->label('Name')->required()->maxLength(100),
-                TextInput::make('phone')->label('Phone / WhatsApp')->required()->maxLength(25)->helperText('Example: 03001234567'),
-                TextInput::make('email')->label('Email')->email()->helperText('Optional. Emails are sent only when this is filled in.'),
+                TextInput::make('name')->label('Name')->required()->minLength(2)->maxLength(60)
+                    ->rule(fn (?\Illuminate\Database\Eloquent\Model $record) => \App\Rules\Fields::onlyIfChanged($record, 'name', new class implements \Illuminate\Contracts\Validation\ValidationRule {
+                        public function validate(string $attribute, mixed $value, \Closure $fail): void
+                        {
+                            if (! preg_match(\App\Rules\Fields::NAME_REGEX, (string) $value)) {
+                                $fail('The name can only have letters, spaces, dots, apostrophes and hyphens.');
+                            }
+                        }
+                    })),
+                TextInput::make('phone')->label('Phone / WhatsApp')->required()->maxLength(25)->helperText('Mobile number, for example 03011234567 (saved in this format).')
+                    ->rule(fn (?\Illuminate\Database\Eloquent\Model $record) => \App\Rules\Fields::onlyIfChanged($record, 'phone', new \App\Rules\PakistaniPhone))
+                    ->dehydrateStateUsing(fn ($state) => \App\Rules\PakistaniPhone::normalize((string) $state) ?: $state),
+                TextInput::make('email')->label('Email')->email()->maxLength(100)->helperText('Optional. Emails are sent only when this is filled in.'),
             ]),
             Section::make('Event')->columns(3)->schema([
                 DatePicker::make('event_date')->label('Event date')->required(),
                 Select::make('event_type')->label('Event type')->options(EventType::options())->required()->native(false),
-                TextInput::make('event_type_other')->label('If "Other", what kind?')->maxLength(80),
-                TextInput::make('area')->label('Area')->required(),
-                TextInput::make('venue')->label('Venue / address')->required()->columnSpan(2),
-                TextInput::make('guests')->label('Guests')->numeric()->minValue(1)->required(),
+                TextInput::make('event_type_other')->label('If "Other", what kind?')->maxLength(60),
+                TextInput::make('area')->label('Area')->required()->maxLength(60),
+                TextInput::make('venue')->label('Venue / address')->required()->maxLength(200)->columnSpan(2),
+                TextInput::make('guests')->label('Guests')->numeric()->integer()->minValue(1)->maxValue(50000)->required(),
                 Textarea::make('notes')->label('Customer\'s notes')->rows(3)->columnSpan(2)
                     ->helperText('What the customer wrote on the form. The drinks list and price cannot be changed here: talk to the customer on WhatsApp.'),
             ]),

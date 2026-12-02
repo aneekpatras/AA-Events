@@ -3,7 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\EventType;
-use App\Rules\PakistaniPhone;
+use App\Rules\Fields;
 use App\Rules\Turnstile;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -23,11 +23,11 @@ class QuickEnquiryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'min:2', 'max:100'],
-            'phone' => ['required', 'string', 'max:25', new PakistaniPhone],
-            'email' => ['nullable', 'email:rfc', 'max:150'],
+            'name' => Fields::name(),
+            'phone' => Fields::phone(),
+            'email' => Fields::email(),
             'event_type' => ['nullable', Rule::enum(EventType::class)],
-            'event_type_other' => ['nullable', 'string', 'max:80'],
+            'event_type_other' => ['nullable', 'string', 'max:60'],
             'page_url' => ['nullable', 'string', 'max:300'],
             'website' => ['nullable'], // honeypot
             'cf-turnstile-response' => [Turnstile::enabled() ? 'required' : 'nullable', new Turnstile],
@@ -36,11 +36,10 @@ class QuickEnquiryRequest extends FormRequest
 
     public function messages(): array
     {
-        return [
+        return Fields::messages() + [
             'name.required' => 'Please enter your name.',
             'name.min' => 'Please enter your name.',
             'phone.required' => 'Please enter your phone number.',
-            'email.email' => 'That email does not look right.',
         ];
     }
 }

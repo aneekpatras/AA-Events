@@ -143,7 +143,7 @@ class HardeningTest extends TestCase
     public function test_visitor_text_is_escaped_everywhere_it_is_shown(): void
     {
         $xss = '<img src=x onerror=alert(1)>';
-        $this->book(['name' => $xss.' Sara', 'venue' => '"><script>alert(2)</script>', 'notes' => '<script>alert(3)</script>'])->assertSessionHasNoErrors();
+        $this->book(['venue' => '"><script>alert(2)</script>', 'notes' => $xss.'<script>alert(3)</script>'])->assertSessionHasNoErrors();
         $b = Booking::firstOrFail();
 
         $page = $this->get(\Illuminate\Support\Facades\URL::signedRoute('booking.success', ['booking' => $b->reference]))->assertOk()->getContent();
@@ -156,7 +156,7 @@ class HardeningTest extends TestCase
         $this->assertStringNotContainsString('<img src=x onerror', $mail);
 
         // the form re-shows what was typed after an error, escaped
-        $html = $this->from('/book-now')->followingRedirects()->post('/book-now', $this->payload(['name' => '"><script>alert(4)</script>', 'phone' => 'bad']))->getContent();
+        $html = $this->from('/book-now')->followingRedirects()->post('/book-now', $this->payload(['venue' => '"><script>alert(4)</script>', 'phone' => 'bad']))->getContent();
         $this->assertStringNotContainsString('<script>alert(4)', $html);
 
         $this->post('/contact', ['name' => '"><script>alert(5)</script>', 'email' => 'bad', 'message' => 'x']);
@@ -185,7 +185,9 @@ class HardeningTest extends TestCase
 
     public function test_contact_form_cannot_set_hidden_fields_and_newlines_cannot_inject_email_headers(): void
     {
-        $this->post('/contact', ['name' => "Eve\r\nBcc: attacker@example.com", 'email' => 'eve@example.com', 'message' => 'A normal message here.', 'is_read' => 1, 'id' => 77])->assertSessionHasNoErrors();
+        $this->post('/contact', ['name' => "Eve\r\nBcc: attacker@example.com", 'email' => 'eve@example.com', 'message' => 'A normal message here.'])->assertSessionHasErrors('name');
+        $this->assertDatabaseCount('contact_messages', 0);
+        $this->post('/contact', ['name' => "Eve\r\nSara", 'email' => 'eve@example.com', 'message' => 'A normal message here.', 'is_read' => 1, 'id' => 77])->assertSessionHasNoErrors();
         $m = ContactMessage::firstOrFail();
         $this->assertFalse($m->is_read);
         $this->assertStringNotContainsString("\n", $m->name);
@@ -194,10 +196,12 @@ class HardeningTest extends TestCase
         $mail = new ContactMessageMail($m);
         $this->assertStringNotContainsString("\n", $mail->envelope()->subject);
 
-        $this->book(['name' => "Mal\r\nBcc: attacker@example.com"]);
-        $b = Booking::firstOrFail();
-        $this->assertStringNotContainsString("\n", $b->name);
-        Mail::assertQueued(BookingReceivedMail::class, fn ($mm) => ! str_contains($mm->envelope()->subject, "\n"));
+        // A header-injection attempt is refused by the name rules (no colon, @ or other symbols), and nothing is saved.
+        $this->book(['name' => "Mal\r\nBcc: attacker@example.com"])->assertSessionHasErrors('name');
+        $this->assertDatabaseCount('bookings', 0);
+        // A plain line break inside an otherwise valid name is flattened to a space.
+        $this->book(['name' => "Mal\r\nSara"])->assertSessionHasNoErrors();
+        $this->assertStringNotContainsString("\n", Booking::firstOrFail()->name);
     }
 
     // ---------------- uploads ----------------
@@ -336,7 +340,7 @@ class HardeningTest extends TestCase
     public static function badBookingInputs(): array
     {
         return [
-            'guests too many' => [['guests' => 5001], 'guests'],
+            'guests too many' => [['guests' => 50001], 'guests'],
             'guests zero' => [['guests' => 0], 'guests'],
             'guests text' => [['guests' => 'many'], 'guests'],
             'name too long' => [['name' => str_repeat('a', 101)], 'name'],
@@ -380,7 +384,7 @@ class HardeningTest extends TestCase
 
     public function test_the_same_phone_formats_are_all_normalised_to_one_form(): void
     {
-        foreach (['03011234567', '0301-1234567', '+923011234567', '923011234567', '0092 301 1234567'] as $phone) {
+        foreach (['03011234567', '0301-1234567', '+923011234567', '923011234567', '+92 301 1234567'] as $phone) {
             Booking::query()->delete();
             $this->book(['phone' => $phone])->assertSessionHasNoErrors();
             $this->assertSame('03011234567', Booking::firstOrFail()->phone, $phone);
@@ -449,7 +453,7 @@ class HardeningTest extends TestCase
             }
         }
 
-        $this->assertMatchesRegularExpression('/^\.env$/m', file_get_contents("$root/.gitignore"));
+        $this->assertMatchesRegularExpression('/^\.env\r?$/m', file_get_contents("$root/.gitignore"));
         $this->assertDoesNotMatchRegularExpression("/'password'\s*=>\s*'/", file_get_contents("$root/database/seeders/AdminUserSeeder.php"), 'no literal password in the admin seeder');
         $env = file_get_contents("$root/.env.example");
         $this->assertMatchesRegularExpression('/^APP_KEY=\s*$/m', $env);

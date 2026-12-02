@@ -7,7 +7,7 @@ use App\Enums\EventType;
 use App\Models\BlockedDate;
 use App\Models\Booking;
 use App\Models\MenuItem;
-use App\Rules\PakistaniPhone;
+use App\Rules\Fields;
 use App\Rules\Turnstile;
 use App\Services\SettingsService;
 use Illuminate\Foundation\Http\FormRequest;
@@ -29,19 +29,19 @@ class StoreBookingRequest extends FormRequest
         $earliest = now()->startOfDay()->addDays(app(SettingsService::class)->minLeadDays());
 
         return [
-            'name' => ['required', 'string', 'min:2', 'max:100'],
-            'phone' => ['required', 'string', 'max:25', new PakistaniPhone],
-            'email' => ['nullable', 'email:rfc', 'max:150'],
+            'name' => Fields::name(),
+            'phone' => Fields::phone(),
+            'email' => Fields::email(),
             'event_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.$earliest->toDateString()],
             'event_type' => ['required', Rule::enum(EventType::class)],
-            'event_type_other' => ['nullable', 'required_if:event_type,other', 'string', 'max:80'],
+            'event_type_other' => ['nullable', 'required_if:event_type,other', 'string', 'max:60'],
             'area' => ['required', 'string', 'max:80'],
-            'area_other' => ['nullable', 'required_if:area,'.self::OTHER_AREA, 'string', 'min:2', 'max:80'],
+            'area_other' => ['nullable', 'required_if:area,'.self::OTHER_AREA, 'string', 'min:2', 'max:60'],
             'venue' => ['required', 'string', 'min:3', 'max:200'],
-            'guests' => ['required', 'integer', 'min:1', 'max:5000'],
+            'guests' => Fields::guests(),
             'drinks' => ['nullable', 'array'], // drinks are optional: no drinks = an enquiry
             'drinks.*' => ['nullable', 'integer', 'min:0', 'max:2000'],
-            'notes' => ['nullable', 'string', 'max:1500'],
+            'notes' => ['nullable', 'string', 'max:1000'],
             'idempotency_token' => ['required', 'string', 'max:64'],
             'website' => ['nullable'], // honeypot (handled silently in the controller)
             'cf-turnstile-response' => [Turnstile::enabled() ? 'required' : 'nullable', new Turnstile],
@@ -52,10 +52,9 @@ class StoreBookingRequest extends FormRequest
     {
         $lead = app(SettingsService::class)->minLeadDays();
 
-        return [
+        return Fields::messages() + [
             'name.required' => 'Please enter your full name.',
             'phone.required' => 'Please enter your phone number.',
-            'email.email' => 'That email address does not look right.',
             'event_date.required' => 'Please choose your event date.',
             'event_date.after_or_equal' => $lead > 0
                 ? "Please choose a date at least {$lead} days from today. For sooner events, message us on WhatsApp."
@@ -66,7 +65,6 @@ class StoreBookingRequest extends FormRequest
             'area_other.required_if' => 'Please type the area of Lahore.',
             'venue.required' => 'Please enter the venue name or address.',
             'guests.required' => 'Please enter the number of guests.',
-            'guests.min' => 'Please enter at least 1 guest.',
         ];
     }
 
