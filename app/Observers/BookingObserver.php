@@ -16,7 +16,7 @@ class BookingObserver
             return;
         }
 
-        if (in_array($booking->status, [BookingStatus::Confirmed, BookingStatus::Cancelled], true)) {
+        if (filled($booking->email) && in_array($booking->status, [BookingStatus::Confirmed, BookingStatus::Cancelled], true)) {
             Mail::to($booking->email)->queue(new BookingStatusMail($booking, $booking->status));
         }
     }

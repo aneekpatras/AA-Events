@@ -16,7 +16,7 @@ Alpine.data('siteHeader', () => ({
         const onScroll = () => (this.scrolled = window.scrollY > 40);
         onScroll();
         window.addEventListener('scroll', onScroll, { passive: true });
-        this.$watch('open', (v) => document.documentElement.classList.toggle('overflow-hidden', v));
+        this.$watch('open', (v) => { document.documentElement.classList.toggle('overflow-hidden', v); document.body.classList.toggle('overflow-hidden', v); window.dispatchEvent(new Event(v ? 'lenis:stop' : 'lenis:start')); });
     },
 }));
 

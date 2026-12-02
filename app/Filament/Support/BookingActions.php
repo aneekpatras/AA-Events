@@ -149,7 +149,7 @@ class BookingActions
             ->label('Email payment details to customer')
             ->icon(Heroicon::OutlinedEnvelope)
             ->color('info')
-            ->visible(fn (Booking $record) => $record->has_estimate && $record->advance_amount !== null && in_array($record->status, [BookingStatus::Pending, BookingStatus::Confirmed], true))
+            ->visible(fn (Booking $record) => filled($record->email) && $record->has_estimate && $record->advance_amount !== null && in_array($record->status, [BookingStatus::Pending, BookingStatus::Confirmed], true))
             ->requiresConfirmation()
             ->modalHeading('Email the payment details?')
             ->modalDescription('The customer gets an email with the estimate, the advance and where to send it.')

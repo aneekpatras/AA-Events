@@ -345,4 +345,25 @@ class BookingTest extends TestCase
         Setting::where('key', 'cancellation_policy')->update(['value' => 'Cancel 7 days before for a refund.']); SettingsService::flush();
         $this->get('/terms')->assertOk()->assertSee('Cancel 7 days before for a refund.')->assertSee('10 cups');
     }
+
+    public function test_booking_without_an_email_is_saved_and_no_customer_email_is_sent(): void
+    {
+        $this->book(['email' => ''])->assertSessionHasNoErrors();
+
+        $b = Booking::firstOrFail();
+        $this->assertNull($b->email);
+        Mail::assertNotQueued(BookingReceivedMail::class);
+        Mail::assertQueued(BookingAdminAlertMail::class); // the owner is still told, and the alert has no reply-to
+    }
+
+    public function test_booking_with_an_email_still_sends_the_customer_email(): void
+    {
+        $this->book(['email' => 'sara@example.com']);
+        Mail::assertQueued(BookingReceivedMail::class, fn ($m) => $m->hasTo('sara@example.com'));
+    }
+
+    public function test_booking_page_shows_email_as_optional(): void
+    {
+        $this->get('/book-now')->assertOk()->assertSee('(optional)', false)->assertDontSee('id="email" name="email" type="email" inputmode="email" value="" required', false);
+    }
 }

@@ -26,6 +26,7 @@
     --color-cream-deep: #F2E7CE;
     --color-gold: #C9A25B;
     --color-gold-dark: #7B6236;
+    --color-gold-text: #DDB978; /* lighter gold for small text on dark backgrounds (>= 4.5:1 on maroon) */
     --color-coffee: #2B1810;
     --color-coffee-soft: #4a352b;
 
@@ -51,7 +52,8 @@
     h1, h2, h3, h4, .font-serif { font-variant-numeric: lining-nums; font-feature-settings: 'lnum' 1; }
     h1, h2, h3, h4 { @apply font-serif font-semibold text-maroon; line-height: 1.06; letter-spacing: -0.005em; }
     :focus-visible { outline: 3px solid var(--color-maroon); outline-offset: 3px; }
-    .dark-section :focus-visible, [data-hero] :focus-visible, header :focus-visible, footer :focus-visible, #mobile-menu :focus-visible, .grain :focus-visible { outline-color: var(--color-gold); }
+    /* Dark backgrounds (header, footer, maroon/coffee sections, mobile menu): gold ring, 2px, offset 2px */
+    :is(.dark-section, .grain, [data-hero], header, footer, #mobile-menu, .bg-maroon, .bg-maroon-dark, .bg-coffee) :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
     ::selection { background: var(--color-gold); color: var(--color-coffee); }
     /* Lenis smooth-scroll helpers */
     html.lenis, html.lenis body { height: auto; }
@@ -159,7 +161,9 @@
 
 /* Clear keyboard focus on form fields (also date pickers, which browsers style on their own) */
 input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--color-maroon); outline-offset: 2px; }
-.dark-section :is(input, select, textarea, button, a):focus-visible, [data-hero] :is(button, a):focus-visible, header :is(button, a):focus-visible, footer a:focus-visible, #mobile-menu :is(button, a):focus-visible, .grain :is(button, a):focus-visible { outline-color: var(--color-gold); }
+:is(.dark-section, .grain, [data-hero], header, footer, #mobile-menu, .bg-maroon, .bg-maroon-dark, .bg-coffee) :is(input, select, textarea, button, a, summary, [tabindex]):focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+/* Small gold text on dark backgrounds: a lighter gold so it reaches 4.5:1 (plain gold is 4.36:1 on maroon) */
+:is(.dark-section, .grain, [data-hero], header, footer, #mobile-menu, .bg-maroon, .bg-maroon-dark, .bg-coffee) .eyebrow, :is(.dark-section, .grain, [data-hero], header, footer, #mobile-menu, .bg-maroon, .bg-maroon-dark, .bg-coffee) .text-gold { --color-gold: var(--color-gold-text); }
 
 
 /* ================= Softer, more minimal look (unlayered on purpose: it wins over the utility classes in the views) ================= */

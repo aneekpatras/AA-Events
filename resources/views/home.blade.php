@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Coffee Stall for Weddings & Events in Lahore | AA Events')
-@section('description', 'Live coffee bar, chai, juice and mocktail stalls for weddings, mehndis and events across Lahore. Trained baristas, fresh drinks, easy online booking. Min. '.$site->minCups().' cups.')
+@section('description', 'Live coffee, chai and mocktail stalls for weddings and events across Lahore. Fresh drinks, trained baristas and easy online booking.')
 
 @php
     // Everything below the hero is edited in the control panel (Website > Home page). The original words are the defaults.

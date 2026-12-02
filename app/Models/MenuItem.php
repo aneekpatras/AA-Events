@@ -13,6 +13,27 @@ class MenuItem extends Model
 
     protected $fillable = ['menu_category_id', 'name', 'description', 'price', 'image', 'is_active', 'sort_order'];
 
+    protected static function booted(): void
+    {
+        // New or replaced photo: make the small WebP copies (and tidy the old ones up).
+        static::saved(function (self $item) {
+            if ($item->wasChanged('image') || ($item->wasRecentlyCreated && $item->image)) {
+                $thumbs = app(\App\Services\MenuThumbnails::class);
+                if ($item->wasChanged('image') && ($old = $item->getOriginal('image'))) {
+                    $thumbs->delete($old);
+                }
+                $thumbs->generate($item->image);
+            }
+        });
+        static::deleted(fn (self $item) => app(\App\Services\MenuThumbnails::class)->delete($item->image));
+    }
+
+    /** Small WebP copies for the 96px menu picture, or null if they are missing (then the original is used). */
+    public function thumbnail(): ?array
+    {
+        return app(\App\Services\MenuThumbnails::class)->urls($this->image);
+    }
+
     protected function casts(): array
     {
         return ['is_active' => 'boolean', 'price' => 'integer'];

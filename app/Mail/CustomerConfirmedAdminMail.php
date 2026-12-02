@@ -22,7 +22,7 @@ class CustomerConfirmedAdminMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            replyTo: [new Address($this->booking->email, $this->booking->name)],
+            replyTo: filled($this->booking->email) ? [new Address($this->booking->email, $this->booking->name)] : [],
             subject: "Customer confirmed their request: {$this->booking->reference} ({$this->booking->name})",
         );
     }

@@ -100,6 +100,9 @@ class PageResource extends Resource
                 TextInput::make('meta_title')->label('Google title')->maxLength(70)
                     ->helperText('Up to about 60 letters. Include "Lahore" and what you offer. Example: "Coffee Stall for Weddings in Lahore | AA Events"'),
                 Textarea::make('meta_description')->label('Google description')->rows(3)->maxLength(320)
+                    ->live(debounce: 300)
+                    ->hint(fn ($state) => mb_strlen((string) $state).' / 155'.(mb_strlen((string) $state) > 155 ? ' - a little long, Google may cut it' : ''))
+                    ->hintColor(fn ($state) => mb_strlen((string) $state) > 155 ? 'warning' : 'gray')
                     ->helperText('1 or 2 sentences, up to about 155 letters. Say what the page offers and invite people to book.'),
                 FileUpload::make('og_image')->label('Sharing picture')->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->disk('public')->directory('seo')->visibility('public')->maxSize(12288)
                     ->imageResizeMode('cover')->imageResizeTargetWidth('1200')->imageResizeTargetHeight('630')

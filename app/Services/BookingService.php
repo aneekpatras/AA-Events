@@ -31,7 +31,7 @@ class BookingService
                 'idempotency_token' => $data['idempotency_token'],
                 'name' => trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $data['name'])),
                 'phone' => PakistaniPhone::normalize($data['phone']),
-                'email' => trim($data['email']),
+                'email' => filled($data['email'] ?? null) ? trim($data['email']) : null,
                 'event_date' => $data['event_date'],
                 'event_type' => $data['event_type'],
                 'event_type_other' => $data['event_type'] === 'other' ? trim((string) ($data['event_type_other'] ?? '')) : null,
@@ -92,7 +92,9 @@ class BookingService
     /** Customer confirmation + admin alert, both queued (sent by the cron queue worker). */
     private function sendNewBookingEmails(Booking $booking): void
     {
-        Mail::to($booking->email)->queue(new BookingReceivedMail($booking));
+        if (filled($booking->email)) { // email is optional: only send the customer copy when one was given
+            Mail::to($booking->email)->queue(new BookingReceivedMail($booking));
+        }
 
         if ($to = $this->settings->notificationEmail()) {
             Mail::to($to)->queue(new BookingAdminAlertMail($booking));

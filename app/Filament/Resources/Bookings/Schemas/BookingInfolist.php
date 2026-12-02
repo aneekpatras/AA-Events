@@ -27,7 +27,7 @@ class BookingInfolist
                 TextEntry::make('phone')->label('Phone / WhatsApp')
                     ->url(fn (Booking $r) => 'https://wa.me/'.$r->whatsappNumber(), shouldOpenInNewTab: true)->color('success')
                     ->helperText('Tap to open WhatsApp'),
-                TextEntry::make('email')->label('Email')->url(fn (Booking $r) => 'mailto:'.$r->email),
+                TextEntry::make('email')->label('Email')->placeholder('Not given')->url(fn (Booking $r) => filled($r->email) ? 'mailto:'.$r->email : null),
             ]),
             Section::make('Event')->columns(3)->schema([
                 TextEntry::make('event_date')->label('Date')->date('l, d F Y'),

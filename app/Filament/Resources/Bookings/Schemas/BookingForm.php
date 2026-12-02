@@ -33,7 +33,7 @@ class BookingForm
             Section::make('Customer')->columns(3)->schema([
                 TextInput::make('name')->label('Name')->required()->maxLength(100),
                 TextInput::make('phone')->label('Phone / WhatsApp')->required()->maxLength(25)->helperText('Example: 03001234567'),
-                TextInput::make('email')->label('Email')->email()->required(),
+                TextInput::make('email')->label('Email')->email()->helperText('Optional. Emails are sent only when this is filled in.'),
             ]),
             Section::make('Event')->columns(3)->schema([
                 DatePicker::make('event_date')->label('Event date')->required(),

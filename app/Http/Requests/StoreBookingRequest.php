@@ -31,7 +31,7 @@ class StoreBookingRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'min:2', 'max:100'],
             'phone' => ['required', 'string', 'max:25', new PakistaniPhone],
-            'email' => ['required', 'email:rfc', 'max:150'],
+            'email' => ['nullable', 'email:rfc', 'max:150'],
             'event_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.$earliest->toDateString()],
             'event_type' => ['required', Rule::enum(EventType::class)],
             'event_type_other' => ['nullable', 'required_if:event_type,other', 'string', 'max:80'],
@@ -55,7 +55,6 @@ class StoreBookingRequest extends FormRequest
         return [
             'name.required' => 'Please enter your full name.',
             'phone.required' => 'Please enter your phone number.',
-            'email.required' => 'Please enter your email so we can send your confirmation.',
             'email.email' => 'That email address does not look right.',
             'event_date.required' => 'Please choose your event date.',
             'event_date.after_or_equal' => $lead > 0

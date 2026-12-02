@@ -9,16 +9,17 @@ use App\Models\QuickEnquiry;
 use App\Rules\PakistaniPhone;
 use App\Services\SettingsService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 class QuickEnquiryController extends Controller
 {
-    public function store(QuickEnquiryRequest $request, SettingsService $settings): JsonResponse
+    public function store(QuickEnquiryRequest $request, SettingsService $settings): JsonResponse|RedirectResponse
     {
         // Honeypot: bots get a fake success and nothing is saved.
         if ($request->filled('website')) {
-            return response()->json(['ok' => true]);
+            return $this->done($request);
         }
 
         $type = $request->input('event_type') ?: null;
@@ -40,6 +41,16 @@ class QuickEnquiryController extends Controller
             Mail::to($enquiry->email)->queue(new QuickEnquiryThanksMail($enquiry));
         }
 
-        return response()->json(['ok' => true]);
+        return $this->done($request);
+    }
+
+    /** JavaScript sends JSON and gets JSON. A plain form post (no JavaScript) is sent back with a thank-you message. */
+    private function done(QuickEnquiryRequest $request): JsonResponse|RedirectResponse
+    {
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json(['ok' => true]);
+        }
+
+        return back()->with('qe_success', 'Thank you! We have your enquiry and will contact you soon.');
     }
 }

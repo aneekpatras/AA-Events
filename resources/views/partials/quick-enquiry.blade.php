@@ -31,32 +31,34 @@
             <div x-show="!done">
                 <h2 id="qe-title" class="pr-12 font-serif text-2xl text-maroon">{{ $site->qeTitle() }}</h2>
                 <p id="qe-intro" class="mt-1 text-coffee-soft">{{ $site->qeIntro() }}</p>
-                <form class="mt-4 space-y-4" novalidate @submit.prevent="send()">
-                    <div class="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true"><label>Leave this empty <input type="text" x-model="f.website" tabindex="-1" autocomplete="off"></label></div>
+                <form class="mt-4 space-y-4" method="post" action="{{ route('quick-enquiry.store') }}" novalidate @submit.prevent="send()">
+                    @csrf
+                    <input type="hidden" name="page_url" value="{{ url()->current() }}">
+                    <div class="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true"><label>Leave this empty <input type="text" name="website" x-model="f.website" tabindex="-1" autocomplete="off"></label></div>
                     <div>
                         <label for="qe-name" class="block font-semibold">Full name <span class="text-maroon" aria-hidden="true">*</span></label>
-                        <input id="qe-name" type="text" x-model="f.name" required maxlength="100" autocomplete="name" class="{{ $qeInput }}" :aria-invalid="!!err.name" :aria-describedby="err.name ? 'qe-name-err' : null">
+                        <input id="qe-name" name="name" value="{{ old('name') }}" type="text" x-model="f.name" required maxlength="100" autocomplete="name" class="{{ $qeInput }}" :aria-invalid="!!err.name" :aria-describedby="err.name ? 'qe-name-err' : null">
                         <p id="qe-name-err" x-show="err.name" x-text="err.name" class="mt-1 text-sm text-red-700"></p>
                     </div>
                     <div>
                         <label for="qe-phone" class="block font-semibold">Phone / WhatsApp <span class="text-maroon" aria-hidden="true">*</span></label>
-                        <input id="qe-phone" type="tel" inputmode="tel" x-model="f.phone" required maxlength="25" placeholder="0301-1234567" autocomplete="tel" class="{{ $qeInput }}" :aria-invalid="!!err.phone" :aria-describedby="err.phone ? 'qe-phone-err' : null">
+                        <input id="qe-phone" name="phone" value="{{ old('phone') }}" type="tel" inputmode="tel" x-model="f.phone" required maxlength="25" placeholder="0301-1234567" autocomplete="tel" class="{{ $qeInput }}" :aria-invalid="!!err.phone" :aria-describedby="err.phone ? 'qe-phone-err' : null">
                         <p id="qe-phone-err" x-show="err.phone" x-text="err.phone" class="mt-1 text-sm text-red-700"></p>
                     </div>
                     <div>
                         <label for="qe-email" class="block font-semibold">Email <span class="font-normal text-coffee-soft">(optional)</span></label>
-                        <input id="qe-email" type="email" inputmode="email" x-model="f.email" maxlength="150" autocomplete="email" class="{{ $qeInput }}" :aria-invalid="!!err.email" :aria-describedby="err.email ? 'qe-email-err' : null">
+                        <input id="qe-email" name="email" value="{{ old('email') }}" type="email" inputmode="email" x-model="f.email" maxlength="150" autocomplete="email" class="{{ $qeInput }}" :aria-invalid="!!err.email" :aria-describedby="err.email ? 'qe-email-err' : null">
                         <p id="qe-email-err" x-show="err.email" x-text="err.email" class="mt-1 text-sm text-red-700"></p>
                     </div>
                     <div>
                         <label for="qe-type" class="block font-semibold">Event type <span class="font-normal text-coffee-soft">(optional)</span></label>
-                        <select id="qe-type" x-model="f.event_type" class="{{ $qeInput }}">
+                        <select id="qe-type" name="event_type" x-model="f.event_type" class="{{ $qeInput }}">
                             <option value="">Choose…</option>
                             @foreach (\App\Enums\EventType::options() as $value => $text)<option value="{{ $value }}">{{ $text }}</option>@endforeach
                         </select>
                         <div x-show="f.event_type === 'other'" style="display:none" x-cloak class="mt-3">
                             <label for="qe-type-other" class="block font-semibold">What kind of event?</label>
-                            <input id="qe-type-other" type="text" x-model="f.event_type_other" maxlength="80" class="{{ $qeInput }}">
+                            <input id="qe-type-other" name="event_type_other" type="text" x-model="f.event_type_other" maxlength="80" class="{{ $qeInput }}">
                         </div>
                     </div>
                     @if (\App\Rules\Turnstile::enabled())
@@ -157,3 +159,13 @@ document.addEventListener('alpine:init', () => {
     }));
 });
 </script>
+
+{{-- No-JavaScript result: shown after a plain form post and redirect --}}
+@if (session('qe_success'))
+    <p role="status" class="fixed inset-x-4 top-20 z-[90] mx-auto max-w-md rounded-[14px] border border-gold bg-maroon px-5 py-3 text-center text-cream shadow-xl">{{ session('qe_success') }}</p>
+@elseif ($errors->hasAny(['name', 'phone', 'email', 'event_type', 'cf-turnstile-response']) && old('phone') !== null)
+    <div role="alert" class="fixed inset-x-4 top-20 z-[90] mx-auto max-w-md rounded-[14px] border border-red-700 bg-red-50 px-5 py-3 text-sm text-red-900 shadow-xl">
+        <p class="font-semibold">We could not send your enquiry:</p>
+        <ul class="mt-1 list-disc pl-5">@foreach (['name', 'phone', 'email', 'event_type', 'cf-turnstile-response'] as $k)@if ($errors->has($k))<li>{{ $errors->first($k) }}</li>@endif @endforeach</ul>
+    </div>
+@endif

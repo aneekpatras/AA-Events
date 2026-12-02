@@ -239,4 +239,34 @@ class QuickEnquiryAndCleanupTest extends TestCase
         $this->actingAs(User::factory()->superAdmin()->create());
         Livewire::test(\App\Filament\Widgets\BookingStats::class)->assertSee('New quick enquiries');
     }
+
+    public function test_form_has_a_no_javascript_post_fallback(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('#<form[^>]*method="post"[^>]*action="[^"]*/quick-enquiry"#', $html);
+        foreach (['name="name"', 'name="phone"', 'name="email"', 'name="event_type"', 'name="website"', 'name="_token"'] as $needle) {
+            $this->assertStringContainsString($needle, $html);
+        }
+    }
+
+    public function test_plain_non_ajax_submit_saves_and_redirects_back_with_a_flash(): void
+    {
+        $this->from('/about')->post('/quick-enquiry', ['name' => 'Sara Khan', 'phone' => '0301-1234567', 'email' => '', 'event_type' => '', 'website' => ''])
+            ->assertRedirect('/about')->assertSessionHas('qe_success');
+        $this->assertDatabaseHas('quick_enquiries', ['name' => 'Sara Khan']);
+        Mail::assertQueued(QuickEnquiryAdminMail::class);
+        Mail::assertNotQueued(QuickEnquiryThanksMail::class);
+    }
+
+    public function test_plain_non_ajax_submit_with_errors_redirects_back_with_old_input(): void
+    {
+        $this->from('/about')->post('/quick-enquiry', ['name' => 'Sara Khan', 'phone' => ''])
+            ->assertRedirect('/about')->assertSessionHasErrors('phone')->assertSessionHasInput('name', 'Sara Khan');
+        $this->assertDatabaseCount('quick_enquiries', 0);
+    }
+
+    public function test_ajax_submit_still_returns_json(): void
+    {
+        $this->postJson('/quick-enquiry', ['name' => 'Sara Khan', 'phone' => '0301-1234567'])->assertOk()->assertJson(['ok' => true]);
+    }
 }

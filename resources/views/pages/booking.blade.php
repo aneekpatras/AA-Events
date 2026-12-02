@@ -61,8 +61,8 @@
                             <x-field-error name="phone"/>
                         </div>
                         <div>
-                            <label for="email" class="{{ $label }}">Email <span class="text-maroon" aria-hidden="true">*</span></label>
-                            <input id="email" name="email" type="email" inputmode="email" value="{{ old('email') }}" required autocomplete="email" class="{{ $input }}" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
+                            <label for="email" class="{{ $label }}">Email <span class="font-normal text-coffee-soft">(optional)</span></label>
+                            <input id="email" name="email" type="email" inputmode="email" value="{{ old('email') }}" autocomplete="email" class="{{ $input }}" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
                             <x-field-error name="email"/>
                         </div>
                     </div>

@@ -22,7 +22,7 @@ class BookingAdminAlertMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            replyTo: [new Address($this->booking->email, $this->booking->name)],
+            replyTo: filled($this->booking->email) ? [new Address($this->booking->email, $this->booking->name)] : [],
             subject: ($this->booking->has_estimate ? 'With estimate: Rs. '.number_format((int) $this->booking->estimated_total) : 'ENQUIRY: no drinks chosen')
                 ." | New booking {$this->booking->reference}: {$this->booking->name}, ".$this->booking->event_date->format('d M Y'),
         );

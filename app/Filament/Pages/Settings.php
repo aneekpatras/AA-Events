@@ -12,6 +12,7 @@ use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -157,11 +158,17 @@ class Settings extends Page
                 FileUpload::make('hero_video_file')->label('Your own video file (best choice)')->disk('public')->directory('hero')->visibility('public')
                     ->acceptedFileTypes(['video/mp4', 'video/webm'])->maxSize(25600)->maxFiles(1)
                     ->helperText('MP4 or WebM, up to 25 MB. For the fastest start and the sharpest picture: 1080p (1920 × 1080), a smooth 5 to 8 second loop, under 8 MB, with no sound. If you upload a file it is used first; the YouTube link below is only a backup.'),
-                TextInput::make('hero_video_url')->label('YouTube link (backup)')->maxLength(300)->live(onBlur: true)
+                TextInput::make('hero_video_url')->label('YouTube link (backup)')->maxLength(1000)->live(onBlur: true)
+                    ->afterStateUpdated(function ($state, Set $set) {
+                        // Pasted embed code or any link format is replaced by the clean link straight away.
+                        if (filled($state) && ($url = YouTube::canonicalUrl($state))) {
+                            $set('hero_video_url', $url);
+                        }
+                    })
                     ->required(fn (Get $get) => (bool) $get('hero_video_enabled'))
                     ->rule(fn () => function (string $attribute, $value, \Closure $fail) {
                         if (filled($value) && YouTube::extractId($value) === null) {
-                            $fail('That does not look like a YouTube link. Open the video on YouTube, press Share, copy the link and paste it here.');
+                            $fail('No YouTube video was found in that. On YouTube press Share, then copy either the link or the Embed code, and paste it here.');
                         }
                     })
                     ->helperText(function (Get $get) {
@@ -169,7 +176,7 @@ class Settings extends Page
 
                         return $id
                             ? "✓ Video found (code: {$id}). It will play muted and repeat. For a smooth look use a video with no talking."
-                            : 'Used only when no video file is uploaded above. Example: https://youtu.be/0jIeCAOkgcQ';
+                            : 'Paste a YouTube link or the embed code. Used only when no video file is uploaded above.';
                     }),
                 FileUpload::make('hero_poster')->label('Picture shown first (poster)')->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->disk('public')->directory('hero')->visibility('public')->maxSize(12288)
                     ->imageResizeMode('cover')->imageResizeTargetWidth('1600')->imageResizeTargetHeight('900')
@@ -194,6 +201,9 @@ class Settings extends Page
                 ]),
             Section::make('Google & sharing (SEO)')->description('Helps people find you on Google. You can leave these empty for now.')->icon(Heroicon::OutlinedMagnifyingGlass)->columns(2)->schema([
                 Textarea::make('seo_default_description')->label('Default Google description')->rows(2)->maxLength(320)->columnSpanFull()
+                    ->live(debounce: 300)
+                    ->hint(fn ($state) => mb_strlen((string) $state).' / 155'.(mb_strlen((string) $state) > 155 ? ' - a little long, Google may cut it' : ''))
+                    ->hintColor(fn ($state) => mb_strlen((string) $state) > 155 ? 'warning' : 'gray')
                     ->helperText('Used on pages that do not have their own. 1 or 2 sentences, about 155 letters.'),
                 FileUpload::make('seo_default_og_image')->label('Default sharing picture')->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->disk('public')->directory('seo')->visibility('public')->maxSize(12288)
                     ->imageResizeMode('cover')->imageResizeTargetWidth('1200')->imageResizeTargetHeight('630')->columnSpanFull()
@@ -264,6 +274,9 @@ class Settings extends Page
             }
             if (in_array($key, ['seo_default_og_image', 'hero_poster', 'hero_video_file'], true)) {
                 $value = is_array($value) ? (reset($value) ?: '') : ($value ?: '');
+            }
+            if ($key === 'hero_video_url' && filled($value)) {
+                $value = YouTube::canonicalUrl((string) $value) ?? ''; // only a clean link is ever stored, never pasted HTML
             }
             Setting::updateOrCreate(['key' => $key], ['value' => is_null($value) ? '' : trim((string) $value)]);
         }

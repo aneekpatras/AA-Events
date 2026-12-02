@@ -13,7 +13,7 @@
         @endif
     </p>
     @include('emails.partials.booking-summary', ['notesLabel' => 'Customer notes'])
-    <p style="margin:6px 0;font-size:15px;"><strong>Email:</strong> <a href="mailto:{{ $booking->email }}" style="color:{{ $site->color('primary') }};">{{ $booking->email }}</a></p>
+    @if (filled($booking->email))<p style="margin:6px 0;font-size:15px;"><strong>Email:</strong> <a href="mailto:{{ $booking->email }}" style="color:{{ $site->color('primary') }};">{{ $booking->email }}</a></p>@endif
     <p style="text-align:center;margin:24px 0;">
         <a href="https://wa.me/{{ $booking->whatsappNumber() }}?text={{ rawurlencode('Hi '.$booking->name.', this is AA Events about your booking '.$booking->reference.'.') }}" style="display:inline-block;background:#25D366;color:#0b2f17;text-decoration:none;font-weight:bold;padding:14px 24px;margin:4px;">WHATSAPP CUSTOMER</a>
         <a href="{{ url('/'.config('app.admin_path')) }}" style="display:inline-block;background:{{ $site->color('primary') }};color:{{ $site->color('background') }};text-decoration:none;font-weight:bold;padding:14px 24px;margin:4px;">OPEN CONTROL PANEL</a>

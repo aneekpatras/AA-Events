@@ -9,7 +9,8 @@
     ];
 @endphp
 {{-- Sticky header: transparent over the hero, solid cream/maroon after scrolling --}}
-<header x-data="siteHeader" :class="scrolled ? 'bg-coffee/95 backdrop-blur shadow-lg shadow-black/20 py-2' : 'bg-gradient-to-b from-coffee/70 to-coffee/0 py-4'"
+<div x-data="siteHeader" @keydown.escape.window="if (open) { open = false; $nextTick(() => $refs.burger.focus()) }">
+<header :class="open ? 'py-3' : (scrolled ? 'bg-coffee/95 backdrop-blur shadow-lg shadow-black/20 py-2' : 'bg-gradient-to-b from-coffee/70 to-coffee/0 py-4')"
         class="fixed inset-x-0 top-0 z-50 text-cream transition-all duration-500">
     <div class="container-x flex items-center justify-between">
         <a href="{{ route('home') }}" class="group leading-none">
@@ -37,7 +38,7 @@
             <a href="{{ route('booking.create') }}" class="btn btn-gold !min-h-10 !py-2">Book Your Event</a>
         </nav>
 
-        <button type="button" class="grid size-11 place-items-center lg:hidden" @click="open = !open" :aria-expanded="open" aria-controls="mobile-menu" aria-label="Menu">
+        <button type="button" x-ref="burger" class="grid size-11 place-items-center lg:hidden" @click="open = !open" :aria-expanded="open" aria-controls="mobile-menu" aria-label="Menu">
             <span class="relative block h-4 w-7">
                 <span class="absolute left-0 top-0 h-0.5 w-full bg-cream transition" :class="open && 'translate-y-[7px] rotate-45'"></span>
                 <span class="absolute left-0 top-[7px] h-0.5 w-full bg-cream transition" :class="open && 'opacity-0'"></span>
@@ -46,9 +47,11 @@
         </button>
     </div>
 
-    {{-- Mobile menu --}}
-    <div id="mobile-menu" x-show="open" x-cloak x-transition.opacity @keydown.escape.window="open = false"
-         class="fixed inset-0 top-0 z-[-1] flex flex-col justify-center bg-maroon px-8 pt-20 lg:hidden grain">
+</header>
+{{-- Mobile menu: its own full-screen overlay, outside the header so the header's blur/scroll classes cannot affect it --}}
+    <div id="mobile-menu" x-show="open" x-cloak x-transition.opacity
+         data-lenis-prevent class="fixed inset-0 z-[45] flex flex-col overflow-y-auto overscroll-contain bg-maroon px-8 pb-10 pt-24 lg:hidden grain">
+        <div class="my-auto">
         <nav class="flex flex-col gap-5" aria-label="Mobile">
             @foreach ($links as [$label, $url, $route])
                 <a href="{{ $url }}" @click="open = false" class="font-serif text-4xl text-cream hover:text-gold">{{ $label }}</a>
@@ -66,5 +69,6 @@
             <a href="{{ route('booking.create') }}" class="btn btn-gold mt-4">Book Your Event</a>
         </nav>
         <p class="mt-10 text-sm text-cream/80">All of Lahore · Drinks optional · <a class="text-gold" href="tel:{{ preg_replace('/[^\d+]/', '', $site->phone()) }}">{{ $site->phone() }}</a></p>
+        </div>
     </div>
-</header>
+</div>

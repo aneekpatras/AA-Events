@@ -59,6 +59,11 @@ class HeroAndThemeTest extends TestCase
             "https://youtube.com/watch?feature=share&v=$id&t=5s", "https://m.youtube.com/watch?v=$id", "https://www.youtube.com/shorts/$id",
             "https://www.youtube.com/embed/$id", "https://www.youtube-nocookie.com/embed/$id?rel=0", "https://www.youtube.com/live/$id",
             "https://music.youtube.com/watch?v=$id", "  https://youtu.be/$id  ", $id,
+            // pasted embed code (Share > Embed), plain and with extra params
+            '<iframe width="560" height="315" src="https://www.youtube.com/embed/'.$id.'?si=mjqwfbQsoHfSFIPU" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>',
+            "<iframe src='https://www.youtube-nocookie.com/embed/$id'></iframe>", '<iframe src="//www.youtube.com/embed/'.$id.'?start=5&amp;rel=0"></iframe>',
+            "https://www.youtube.com/embed/$id?si=abc123", "https://youtu.be/$id?si=abc&t=30", "https://www.youtube.com/watch?v=$id&t=42s",
+            "https://youtube.com/shorts/$id?si=x", "https://www.youtube-nocookie.com/embed/$id?si=x&t=3",
         ]);
     }
 
@@ -68,13 +73,20 @@ class HeroAndThemeTest extends TestCase
         $this->assertSame(self::ID, YouTube::extractId($link));
     }
 
+    public function test_embed_code_is_saved_as_a_clean_link_never_as_html(): void
+    {
+        $embed = '<iframe width="560" src="https://www.youtube.com/embed/'.self::ID.'?si=zz" title="x" allowfullscreen></iframe>';
+        $this->assertSame('https://www.youtube.com/watch?v='.self::ID, YouTube::canonicalUrl($embed));
+        $this->assertNull(YouTube::canonicalUrl('<iframe src="https://evil.com/x"></iframe>'));
+    }
+
     public static function badLinks(): array
     {
         return array_map(fn ($u) => [$u], [
             '', '   ', 'hello', 'https://vimeo.com/123456789', 'https://www.youtube.com/watch', 'https://www.youtube.com/watch?v=short',
             'https://www.youtube.com/playlist?list=PL1234567890A', 'https://youtube.com.evil.com/watch?v='.self::ID,
             'https://evil.com/youtu.be/'.self::ID, 'https://evil.com/watch?v='.self::ID, 'javascript:alert(1)', 'https://youtu.be/',
-            'https://youtu.be/'.self::ID.'extra', 'https://www.youtube.com/channel/UC1234567890123456789012', '<script>alert(1)</script>',
+            'https://youtu.be/'.self::ID.'extra', '<iframe src="https://evil.com/embed/'.self::ID.'"></iframe>', '<iframe width="560"></iframe>', '<iframe src="https://www.youtube.com/embed/short"></iframe>', 'https://www.youtube.com/channel/UC1234567890123456789012', '<script>alert(1)</script>',
         ]);
     }
 
@@ -152,7 +164,7 @@ class HeroAndThemeTest extends TestCase
             'hero_poster' => [UploadedFile::fake()->image('poster.jpg', 1600, 900)],
         ]))->call('save')->assertHasNoFormErrors();
 
-        $this->assertSame('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=3', Setting::where('key', 'hero_video_url')->value('value'));
+        $this->assertSame('https://www.youtube.com/watch?v=dQw4w9WgXcQ', Setting::where('key', 'hero_video_url')->value('value'));
         $this->assertSame('dQw4w9WgXcQ', app(SettingsService::class)->heroVideoId());
         $this->assertStringStartsWith('hero/', Setting::where('key', 'hero_poster')->value('value'));
         $this->get('/')->assertSee('data-video-id="dQw4w9WgXcQ"', false)->assertSee('storage/hero/', false);

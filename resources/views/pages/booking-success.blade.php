@@ -42,7 +42,7 @@
                     <a href="{{ $receiptUrl }}" target="_blank" rel="noopener" data-no-transition class="btn w-full bg-[#25D366] !text-coffee hover:bg-[#1da851] sm:w-auto">{!! $waIcon !!} Send payment receipt on WhatsApp</a>
                     <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener" data-no-transition class="btn btn-outline-dark w-full sm:w-auto">Send details on WhatsApp</a>
                 </div>
-                <p class="mt-3 text-sm text-coffee-soft">A confirmation email is also on its way to <strong>{{ $booking->email }}</strong>.</p>
+                @if (filled($booking->email))<p class="mt-3 text-sm text-coffee-soft">A confirmation email is also on its way to <strong>{{ $booking->email }}</strong>.</p>@endif
             </div>
         @else
             <div class="frame bg-white p-5 text-center sm:p-5">
@@ -55,7 +55,7 @@
                     @endif
                 </p>
                 <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener" data-no-transition class="btn mt-6 w-full bg-[#25D366] !text-coffee hover:bg-[#1da851] sm:w-auto">{!! $waIcon !!} Send details on WhatsApp</a>
-                <p class="mt-3 text-sm text-coffee-soft">A confirmation email is also on its way to <strong>{{ $booking->email }}</strong>.</p>
+                @if (filled($booking->email))<p class="mt-3 text-sm text-coffee-soft">A confirmation email is also on its way to <strong>{{ $booking->email }}</strong>.</p>@endif
             </div>
         @endif
 

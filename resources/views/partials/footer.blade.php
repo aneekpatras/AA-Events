@@ -5,7 +5,7 @@
     $nav['services'] = array_values(array_filter($nav['services'], fn ($l) => ! in_array(ltrim($l['path'], '/'), $hiddenLinks, true)));
     $nav['areas'] = array_values(array_filter($nav['areas'], fn ($l) => ! in_array(ltrim($l['path'], '/'), $hiddenLinks, true)));
 @endphp
-<footer class="dark-section grain mt-0">
+<footer class="dark-section grain mt-0 pb-[calc(3.5rem+1.25rem+1rem+env(safe-area-inset-bottom))]">
     <div class="container-x grid gap-12 py-16 md:grid-cols-4">
         <div class="md:col-span-2">
             <p class="font-serif text-3xl font-bold tracking-[0.2em] text-cream">AA EVENTS</p>
@@ -43,7 +43,7 @@
                 @if ($site->email())<li class="break-all"><a class="hover:text-gold" href="mailto:{{ $site->email() }}">{{ $site->email() }}</a></li>@endif
                 @if ($site->footerAddress())<li>{{ $site->footerAddress() }}</li>@endif
                 @if ($site->footerHours())<li>{{ $site->footerHours() }}</li>@endif
-                <li class="pt-2 text-sm text-cream/60">We serve all of Lahore, including {{ implode(', ', $areas) }} and more.</li>
+                <li class="pt-2 text-sm text-cream/75">We serve all of Lahore, including {{ implode(', ', $areas) }} and more.</li>
             </ul>
         </div>
     </div>
@@ -56,7 +56,7 @@
     </div>
     @endif
     <div class="border-t border-gold/20">
-        <div class="container-x flex flex-col items-center justify-between gap-2 py-5 text-sm text-cream/60 sm:flex-row">
+        <div class="container-x flex flex-col items-center justify-between gap-2 py-5 text-sm text-cream/75 sm:flex-row">
             <p>{{ $site->footerCopyright() }}</p>
             <p class="space-x-4"><a class="hover:text-gold" href="{{ route('privacy') }}">Privacy Policy</a><a class="hover:text-gold" href="{{ route('terms') }}">Terms</a></p>
         </div>
