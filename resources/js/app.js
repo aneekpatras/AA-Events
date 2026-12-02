@@ -1,0 +1,196 @@
+import Alpine from 'alpinejs';
+import collapse from '@alpinejs/collapse';
+import focus from '@alpinejs/focus';
+
+Alpine.plugin(collapse);
+Alpine.plugin(focus);
+window.Alpine = Alpine;
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Alpine: header (sticky + scroll state) and mobile menu ---------- */
+Alpine.data('siteHeader', () => ({
+    scrolled: false,
+    open: false,
+    init() {
+        const onScroll = () => (this.scrolled = window.scrollY > 40);
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        this.$watch('open', (v) => document.documentElement.classList.toggle('overflow-hidden', v));
+    },
+}));
+
+/* ---------- Booking form: live price estimate (display only: the server recalculates everything) ---------- */
+Alpine.data('bookingForm', (cfg) => ({
+    menu: cfg.menu,           // [{id, name, price}]
+    tiers: cfg.tiers,         // [{min_cups, discount_percent}] ascending
+    minCups: cfg.minCups,
+    qty: { ...(cfg.old || {}) },
+    eventType: cfg.eventType || '',
+    area: cfg.area || '',
+    drinksOpen: !!cfg.openDrinks,
+    submitting: false,
+
+    n(id) { return Math.max(0, parseInt(this.qty[id], 10) || 0); },
+    inc(id) { this.qty[id] = Math.min(2000, this.n(id) + 1); },
+    dec(id) { this.qty[id] = Math.max(0, this.n(id) - 1); },
+    clean(id) { this.qty[id] = this.n(id) || ''; },
+
+    get lines() { return this.menu.filter((m) => this.n(m.id) > 0).map((m) => ({ ...m, q: this.n(m.id), total: m.price * this.n(m.id) })); },
+    get cups() { return this.lines.reduce((s, l) => s + l.q, 0); },
+    get subtotal() { return this.lines.reduce((s, l) => s + l.total, 0); },
+    get discountPercent() { return this.tiers.filter((t) => this.cups >= t.min_cups).reduce((p, t) => Math.max(p, t.discount_percent), 0); },
+    get discount() { return Math.round((this.subtotal * this.discountPercent) / 100); },
+    get total() { return this.subtotal - this.discount; },
+    get cupsLeft() { return Math.max(0, this.minCups - this.cups); },
+    money(v) { return 'Rs. ' + Number(v).toLocaleString('en-PK'); },
+
+    // Block double submission: first submit goes through, later ones are ignored.
+    submit(e) {
+        if (this.submitting) return e.preventDefault();
+        this.submitting = true;
+    },
+}));
+
+/* ---------- Gallery: event-type filter + keyboard-accessible lightbox ---------- */
+Alpine.data('gallery', (photos) => ({
+    photos,
+    filter: 'all',
+    current: null, // index into `photos` of the open image, or null
+    opener: null,  // element to return focus to on close
+    touchX: null,
+
+    // Photos matching the current filter, in order (the lightbox moves through these).
+    get visible() {
+        return this.photos.map((p, i) => ({ ...p, i })).filter((p) => this.filter === 'all' || p.type === this.filter);
+    },
+    show(type) {
+        this.filter = type;
+        this.$nextTick(() => window.ScrollTrigger?.refresh?.());
+    },
+    open(index, el) {
+        this.current = index;
+        this.opener = el;
+        document.documentElement.classList.add('overflow-hidden');
+        window.dispatchEvent(new Event('lenis:stop'));
+    },
+    close() {
+        this.current = null;
+        document.documentElement.classList.remove('overflow-hidden');
+        window.dispatchEvent(new Event('lenis:start'));
+        this.$nextTick(() => this.opener?.focus());
+    },
+    step(dir) {
+        const list = this.visible;
+        if (!list.length) return;
+        const pos = list.findIndex((p) => p.i === this.current);
+        this.current = list[(pos + dir + list.length) % list.length].i;
+    },
+    swipeStart(e) { this.touchX = e.changedTouches[0].clientX; },
+    swipeEnd(e) {
+        if (this.touchX === null) return;
+        const dx = e.changedTouches[0].clientX - this.touchX;
+        if (Math.abs(dx) > 50) this.step(dx < 0 ? 1 : -1);
+        this.touchX = null;
+    },
+    get item() { return this.current === null ? null : this.photos[this.current]; },
+    get position() {
+        const pos = this.visible.findIndex((p) => p.i === this.current);
+        return pos + 1 + ' / ' + this.visible.length;
+    },
+}));
+
+/* ---------- Preloader: shown once per visit, fades away fast (plain CSS, no animation library) ---------- */
+function runPreloader() {
+    const el = document.getElementById('preloader');
+    if (!el) return;
+    let seen = false;
+    try { seen = sessionStorage.getItem('aa_seen') === '1'; sessionStorage.setItem('aa_seen', '1'); } catch (e) {}
+    if (reduceMotion || seen) return el.remove();
+    const hide = () => {
+        if (!el.isConnected) return;
+        el.style.transition = 'opacity .35s ease';
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 400);
+    };
+    // Hide once the page has loaded (at least 450 ms so the cup is seen), and never later than 1.2 s.
+    const minShow = new Promise((r) => setTimeout(r, 450));
+    const loaded = new Promise((r) => (document.readyState === 'complete' ? r() : window.addEventListener('load', r, { once: true })));
+    Promise.race([Promise.all([minShow, loaded]), new Promise((r) => setTimeout(r, 1200))]).then(hide);
+}
+
+/* ---------- Hero background video (YouTube). Poster first; the video loads only after the page is idle ---------- */
+function loadHeroVideo() {
+    const box = document.getElementById('hero-video');
+    const id = box?.dataset.videoId;
+    if (!box || !/^[\w-]{11}$/.test(id || '')) return;
+    if (reduceMotion) return; // reduced motion: poster only
+    const c = navigator.connection;
+    if (c && (c.saveData || /^(slow-2g|2g|3g)$/.test(c.effectiveType || ''))) return; // slow / data saver: poster only
+
+    let frame = null, playing = false;
+    const send = (func, arg = '') => frame?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args: arg === '' ? '' : [arg] }), '*');
+
+    const start = () => {
+        if (frame) return;
+        if (document.hidden) return document.addEventListener('visibilitychange', () => !document.hidden && start(), { once: true });
+
+        const params = new URLSearchParams({
+            autoplay: 1, mute: 1, controls: 0, loop: 1, playlist: id, playsinline: 1, modestbranding: 1,
+            rel: 0, disablekb: 1, iv_load_policy: 3, fs: 0, cc_load_policy: 0, enablejsapi: 1, origin: location.origin, vq: 'hd1080',
+        });
+        frame = document.createElement('iframe');
+        frame.src = `https://www.youtube-nocookie.com/embed/${id}?${params}`;
+        frame.allow = 'autoplay; encrypted-media';
+        frame.referrerPolicy = 'strict-origin-when-cross-origin';
+        frame.title = 'Background video';
+        frame.tabIndex = -1;
+        frame.setAttribute('aria-hidden', 'true');
+        box.appendChild(frame);
+
+        // Fade the video in only once YouTube says it is really playing; otherwise the poster simply stays.
+        const onMessage = (e) => {
+            if (e.source !== frame?.contentWindow) return;
+            let d; try { d = JSON.parse(e.data); } catch (err) { return; }
+            const state = d.event === 'onStateChange' ? d.info : d.info?.playerState;
+            if (state === 1 && !playing) { playing = true; box.classList.add('is-playing'); send('setPlaybackQuality', 'hd1080'); }
+        };
+        window.addEventListener('message', onMessage);
+        frame.addEventListener('load', () => frame?.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'));
+        setTimeout(() => { if (!playing) { window.removeEventListener('message', onMessage); frame?.remove(); frame = null; } }, 12000); // blocked or too slow: keep the poster
+
+        // Save battery: pause when scrolled away or the tab is hidden.
+        new IntersectionObserver(([en]) => playing && send(en.isIntersecting ? 'playVideo' : 'pauseVideo')).observe(box);
+        document.addEventListener('visibilitychange', () => playing && send(document.hidden ? 'pauseVideo' : 'playVideo'));
+    };
+
+    start(); // right away (called on DOMContentLoaded): the safety rules above already returned for slow / data-saver / reduced-motion visitors
+}
+
+/* ---------- Self-hosted hero video: it already autoplays from the HTML; just fade it in once it is really playing ---------- */
+function watchHeroFile() {
+    const v = document.getElementById('hero-video-file');
+    if (!v) return;
+    const show = () => v.classList.add('is-playing');
+    if (!v.paused && v.readyState >= 3) show();
+    v.addEventListener('playing', show, { once: true });
+    v.play?.().catch(() => {}); // some phones need an explicit play() even when muted
+}
+
+/* ---------- Animations (GSAP, ScrollTrigger, Lenis) load AFTER the page is idle, so the first screen paints fast.
+   Visitors with "reduce motion" never download them. ---------- */
+function loadMotion() {
+    if (reduceMotion) return;
+    const go = () => import('./motion.js').then((m) => m.initMotion()).catch(() => {});
+    const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 2000 }) : setTimeout(go, 600));
+    document.readyState === 'complete' ? idle() : window.addEventListener('load', idle, { once: true });
+}
+
+/* ---------- Boot ---------- */
+document.addEventListener('DOMContentLoaded', () => {
+    Alpine.start();
+    runPreloader();
+    loadHeroVideo();
+    watchHeroFile();
+    loadMotion();
+});
