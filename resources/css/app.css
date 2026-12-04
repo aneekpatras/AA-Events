@@ -171,7 +171,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 main [class*="border-gold/"]:not(input):not(select):not(textarea):not(button):not(a):not(.btn):not(.dark-section *):not(.grain *) {
     border-color: transparent; border-radius: var(--radius-card); box-shadow: var(--shadow-soft);
 }
-main :is(.dark-section, .grain) [class*="border-gold/"]:not(input):not(select):not(textarea) { border-radius: var(--radius-card); }
+main :is(.dark-section, .grain) [class*="border-gold/"]:not([data-flat]):not(input):not(select):not(textarea) { border-radius: var(--radius-card); }
 main a[class*="border-gold/"], main button[class*="border-gold/"] { border-radius: 9999px; }
 footer a[class*="border-gold/"] { border-radius: 9999px; }
 /* Fields: rounded, with a subtle but visible 1px line */
@@ -179,6 +179,11 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, t
 /* Pictures and picture frames */
 main :is(div, article, figure)[class*="overflow-hidden"]:not([data-flat]) { border-radius: var(--radius-card); }
 main img:not([aria-hidden="true"]):not([data-parallax]):not([data-flat]) { border-radius: var(--radius-card); }
+/* Straight full-width band (marquee) */
+main [data-flat] { border-radius: 0 !important; }
+/* Gallery cards: ONE radius on the card; the picture, overlay and video are clipped by it (isolation = Safari scale + radius fix) */
+.gallery-card { border-radius: var(--radius-card); overflow: hidden; isolation: isolate; transform: translateZ(0); }
+.gallery-card > img, .gallery-card > video, .gallery-card > span { border-radius: 0 !important; }
 main .frame, main .frame * { --tw-ring-color: transparent; }
 /* One thin divider instead of a box where text only needs separating */
 .soft-divider > * + * { border-top: 1px solid rgb(43 24 16 / .08); padding-top: 1.25rem; margin-top: 1.25rem; }

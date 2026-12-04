@@ -30,7 +30,7 @@ class StructuredData
             '@type' => ['LocalBusiness', 'CateringBusiness'],
             '@id' => $this->businessId(),
             'name' => 'AA Events',
-            'description' => 'Live coffee, chai, juice and mocktail stalls for weddings and events in Lahore.',
+            'description' => 'Live coffee, chai, juice and mocktail stalls for indoor and outdoor weddings and events in Lahore.',
             'url' => Seo::absolute(),
             'telephone' => '+'.$this->settings->whatsapp(),
             'image' => $this->logoUrl(),

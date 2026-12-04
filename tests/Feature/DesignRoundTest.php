@@ -151,7 +151,7 @@ class DesignRoundTest extends TestCase
 
     public function test_the_upload_limit_allows_25_mb_files_through_livewire(): void
     {
-        $this->assertContains('max:30720', config('livewire.temporary_file_upload.rules'));
+        $this->assertContains('max:51200', config('livewire.temporary_file_upload.rules'));
     }
 
     public function test_staff_cannot_upload_the_hero_video(): void

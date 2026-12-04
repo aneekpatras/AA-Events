@@ -14,12 +14,12 @@
         </div>
         <div class="mt-12 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
             @foreach ($galleryItems as $img)
-                <div data-reveal class="relative aspect-[4/5] overflow-hidden bg-coffee">
+                <div data-reveal class="gallery-card relative aspect-[4/5] bg-coffee">
                     <img src="{{ $img['src'] }}" alt="{{ $img['alt'] }}" loading="lazy" decoding="async" width="{{ $img['w'] ?? 800 }}" height="{{ $img['h'] ?? 1000 }}"
                          data-parallax="0.08" class="absolute inset-0 h-[116%] w-full -top-[8%] object-cover">
                 </div>
             @endforeach
         </div>
-        <div class="mt-10 text-center" data-reveal><a href="{{ route('gallery') }}" class="btn btn-outline-dark">View full gallery</a></div>
+        <div class="mt-10 text-center" data-reveal><a href="{{ route('gallery') }}" class="btn btn-outline-dark">View full gallery</a>@if (\App\Models\GalleryVideo::active()->exists())<a href="{{ route('gallery', ['tab' => 'videos']) }}" class="ml-4 text-sm uppercase tracking-[0.12em] text-maroon underline underline-offset-4">See videos</a>@endif</div>
     </div>
 </section>

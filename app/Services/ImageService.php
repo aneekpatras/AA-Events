@@ -40,4 +40,16 @@ class ImageService
             'height' => $image->height(),
         ];
     }
+
+    /** A single WebP poster (max 1200px wide) for a video. Returns the new path; removes the upload. */
+    public function poster(string $storedPath, string $directory = 'gallery/videos/posters', string $disk = 'public'): string
+    {
+        $storage = Storage::disk($disk);
+        $path = "{$directory}/".Str::lower(Str::random(20)).'.webp';
+        $image = Image::read($storage->path($storedPath))->scaleDown(width: 1200, height: 1200);
+        $storage->put($path, (string) $image->toWebp(self::QUALITY), 'public');
+        $storage->delete($storedPath);
+
+        return $path;
+    }
 }

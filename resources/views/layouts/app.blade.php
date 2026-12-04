@@ -1,6 +1,6 @@
 @php
     $metaTitle = html_entity_decode(trim($__env->yieldContent('title')), ENT_QUOTES) ?: 'Coffee Stall for Weddings & Events in Lahore | AA Events';
-    $metaDesc = html_entity_decode(trim($__env->yieldContent('description')), ENT_QUOTES) ?: ($site->get('seo_default_description') ?: 'AA Events sets up live coffee, chai, juice and mocktail stalls at weddings and events across Lahore. Fresh drinks, trained baristas, easy booking.');
+    $metaDesc = html_entity_decode(trim($__env->yieldContent('description')), ENT_QUOTES) ?: ($site->get('seo_default_description') ?: 'AA Events sets up live coffee, chai, juice and mocktail stalls at indoor and outdoor weddings and events across Lahore. Fresh drinks, trained baristas, easy booking.');
     $canonical = html_entity_decode(trim($__env->yieldContent('canonical')), ENT_QUOTES) ?: \App\Support\Seo::current();
     // Sharing picture: the page's own, else the one set in Settings, else the AA Events logo card (always 1200x630, absolute URL).
     $ogImage = html_entity_decode(trim($__env->yieldContent('og_image')), ENT_QUOTES) ?: ($site->get('seo_default_og_image') ? \App\Support\Seo::absolute('storage/'.$site->get('seo_default_og_image')) : \App\Support\Seo::absolute('images/og-default.jpg'));

@@ -33,7 +33,7 @@ class HomeDefaults
                 'text' => 'Barista-made coffee, chai and mocktails, served live at your event.',
                 'button1_label' => 'Book Your Event', 'button1_link' => '/book-now',
                 'button2_label' => 'View Menu', 'button2_link' => '/menu',
-                'badges' => ['Anywhere in Lahore', 'Min. {min_cups} cups', 'Bulk discounts available'],
+                'badges' => ['Anywhere in Lahore', 'Min. {min_cups} cups', 'Bulk discounts available', 'Indoor & outdoor'],
             ],
             'marquee' => ['enabled' => true, 'phrases' => config('aa.taglines')],
             'menu' => [

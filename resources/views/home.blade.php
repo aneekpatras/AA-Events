@@ -47,7 +47,7 @@
                 @if (filled($h['button2_label']))<a href="{{ $hc->link($h['button2_link'], route('menu')) }}" class="btn btn-outline">{{ $h['button2_label'] }}</a>@endif
             </div>
             <ul data-rise class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-cream">
-                @foreach ([['pin', 0], ['coffee', 1], ['sparkle', 2]] as [$bIcon, $bi])
+                @foreach ([['pin', 0], ['venue', 3], ['coffee', 1], ['sparkle', 2]] as [$bIcon, $bi])
                     @php $bText = trim((string) ($h['badges'][$bi] ?? '')); @endphp
                     @continue($bText === '' || ($bi === 2 && ! $hasDiscounts && $bText === 'Bulk discounts available'))
                     <li class="flex items-center gap-2"><x-ico name="{{ $bIcon }}" class="size-4 text-gold"/> {{ $hc->plain($bText) }}</li>

@@ -16,7 +16,7 @@ class AboutDefaults
             ['title' => 'Made fresh, live', 'text' => 'Every cup is made in front of your guests.'],
             ['title' => 'Fits your décor', 'text' => 'A clean maroon and gold setup for weddings and events.'],
             ['title' => 'Something for everyone', 'text' => 'Coffee, chai, iced teas, juices and mocktails.'],
-            ['title' => 'All of Lahore', 'text' => 'We arrive on time, with every drink fresh.'],
+            ['title' => 'All of Lahore', 'text' => 'Indoor or outdoor, we arrive on time with every drink fresh.'],
         ];
     }
 

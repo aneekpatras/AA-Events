@@ -53,8 +53,10 @@ Alpine.data('bookingForm', (cfg) => ({
 }));
 
 /* ---------- Gallery: event-type filter + keyboard-accessible lightbox ---------- */
-Alpine.data('gallery', (photos) => ({
+Alpine.data('gallery', (photos, tab = 'photos', videoTypes = []) => ({
     photos,
+    tab,
+    videoTypes,
     filter: 'all',
     current: null, // index into `photos` of the open image, or null
     opener: null,  // element to return focus to on close
@@ -63,6 +65,14 @@ Alpine.data('gallery', (photos) => ({
     // Photos matching the current filter, in order (the lightbox moves through these).
     get visible() {
         return this.photos.map((p, i) => ({ ...p, i })).filter((p) => this.filter === 'all' || p.type === this.filter);
+    },
+    get videoCount() {
+        return this.videoTypes.filter((t) => this.filter === 'all' || t === this.filter).length;
+    },
+    setTab(t) {
+        this.tab = t;
+        this.filter = 'all';
+        this.$nextTick(() => window.ScrollTrigger?.refresh?.());
     },
     show(type) {
         this.filter = type;
@@ -97,6 +107,55 @@ Alpine.data('gallery', (photos) => ({
     get position() {
         const pos = this.visible.findIndex((p) => p.i === this.current);
         return pos + 1 + ' / ' + this.visible.length;
+    },
+}));
+
+/* ---------- Gallery videos: file attached only near the screen, muted autoplay only while visible, one unmuted at a time ---------- */
+const lowData = () => {
+    const c = navigator.connection;
+    return !!(c && (c.saveData || /(^|-)(2g|3g)$/.test(c.effectiveType || '')));
+};
+Alpine.data('videoCard', (src, hasPoster) => ({
+    attached: false,
+    inView: false,
+    userPaused: false,
+    ours: false, // true while WE pause it (so it is not counted as the visitor pausing)
+    attach() {
+        if (this.attached) return;
+        this.attached = true;
+        this.$refs.v.src = hasPoster ? src : src + '#t=0.1'; // no poster: the first frame is the cover
+    },
+    play() {
+        this.attach();
+        this.$refs.v.play().catch(() => {});
+    },
+    pause() {
+        this.ours = true;
+        this.$refs.v.pause();
+        setTimeout(() => { this.ours = false; }, 0);
+    },
+    init() {
+        const v = this.$refs.v;
+        const noAuto = reduceMotion || lowData();
+        // 1) attach the file only when the card is near the screen (and its tab is showing)
+        const near = new IntersectionObserver((entries) => {
+            if (entries.some((e) => e.isIntersecting) && this.$root.offsetParent !== null) { this.attach(); near.disconnect(); }
+        }, { rootMargin: '400px 0px' });
+        near.observe(this.$root);
+        // 2) autoplay muted while mostly visible, pause when not (skipped for reduced motion / Save-Data / 2g-3g)
+        if (!noAuto) {
+            new IntersectionObserver((entries) => {
+                this.inView = entries.some((e) => e.isIntersecting);
+                if (this.inView) { if (!this.userPaused) this.play(); } else { this.userPaused = false; this.pause(); }
+            }, { threshold: 0.5 }).observe(this.$root);
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) this.pause(); else if (this.inView && !this.userPaused) this.play();
+            });
+        }
+        v.addEventListener('pause', () => { if (!this.ours && this.inView) this.userPaused = true; });
+        // only one video can have sound at a time
+        v.addEventListener('volumechange', () => { if (!v.muted) window.dispatchEvent(new CustomEvent('aa-unmuted', { detail: v })); });
+        window.addEventListener('aa-unmuted', (e) => { if (e.detail !== v) v.muted = true; });
     },
 }));
 

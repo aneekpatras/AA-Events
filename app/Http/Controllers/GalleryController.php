@@ -4,10 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Enums\EventType;
 use App\Models\GalleryImage;
+use App\Models\GalleryVideo;
 
 class GalleryController extends Controller
 {
-    public function __invoke()
+    public function __invoke(\Illuminate\Http\Request $request)
     {
         $photos = GalleryImage::active()->orderBy('sort_order')->orderByDesc('id')->limit(120)->get()
             ->map(fn (GalleryImage $g) => [
@@ -37,7 +38,20 @@ class GalleryController extends Controller
         $types = collect($photos)->pluck('type')->unique()
             ->mapWithKeys(fn ($t) => [$t => $this->label($t)])->all();
 
-        return view('pages.gallery', compact('photos', 'types', 'usingPlaceholders'));
+        $videos = GalleryVideo::active()->orderBy('sort_order')->orderByDesc('id')->limit(60)->get()
+            ->map(fn (GalleryVideo $v) => [
+                'src' => asset('storage/'.$v->path),
+                'poster' => $v->poster_path ? asset('storage/'.$v->poster_path) : null,
+                'alt' => $v->alt_text ?: 'AA Events drinks stall video at '.$this->label($v->event_type),
+                'type' => $v->event_type ?: 'other',
+            ])->all();
+        $videoTypes = collect($videos)->pluck('type')->unique()
+            ->mapWithKeys(fn ($t) => [$t => $this->label($t)])->all();
+
+        // Photos tab by default; ?tab=videos opens the videos (also the default when there are no photos).
+        $tab = $videos && ($request->query('tab') === 'videos' || ! $photos) ? 'videos' : 'photos';
+
+        return view('pages.gallery', compact('photos', 'types', 'usingPlaceholders', 'videos', 'videoTypes', 'tab'));
     }
 
     private function label(?string $type): string

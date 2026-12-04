@@ -56,7 +56,7 @@ class HomePage extends Page
 
         $data['order'] = array_map(fn ($k) => ['key' => $k], $c['order']);
         $data['marquee']['phrases'] = array_map(fn ($p) => ['text' => is_array($p) ? ($p['text'] ?? '') : $p], array_values((array) $s['marquee']['phrases']));
-        foreach ([1, 2, 3] as $i) {
+        foreach ([1, 2, 3, 4] as $i) {
             $data['hero']['badge'.$i] = $s['hero']['badges'][$i - 1] ?? '';
         }
         $data['cta']['image'] = $s['cta']['image'] ? [$s['cta']['image']] : [];
@@ -114,6 +114,7 @@ class HomePage extends Page
                     $text('hero.badge1', 'Small badge 1', 'The little line with a pin icon.', 60),
                     $text('hero.badge2', 'Small badge 2', 'Write {min_cups} to show your smallest order automatically.', 60),
                     $text('hero.badge3', 'Small badge 3', 'Hidden automatically if you have no bulk discounts.', 60),
+                    $text('hero.badge4', 'Small badge 4', 'Shown with a building icon, e.g. Indoor & outdoor.', 60),
                 ]),
 
             Section::make('Moving phrases strip')->icon(Heroicon::OutlinedMegaphone)->collapsible()->collapsed()
@@ -211,8 +212,8 @@ class HomePage extends Page
 
         // hero: heading and subtitle live in the two classic settings; badges are stored as a list
         $hero = $out['hero'];
-        $out['hero']['badges'] = [trim((string) ($hero['badge1'] ?? '')), trim((string) ($hero['badge2'] ?? '')), trim((string) ($hero['badge3'] ?? ''))];
-        unset($out['hero']['badge1'], $out['hero']['badge2'], $out['hero']['badge3'], $out['hero']['heading'], $out['hero']['subtitle']);
+        $out['hero']['badges'] = [trim((string) ($hero['badge1'] ?? '')), trim((string) ($hero['badge2'] ?? '')), trim((string) ($hero['badge3'] ?? '')), trim((string) ($hero['badge4'] ?? ''))];
+        unset($out['hero']['badge1'], $out['hero']['badge2'], $out['hero']['badge3'], $out['hero']['badge4'], $out['hero']['heading'], $out['hero']['subtitle']);
         Setting::updateOrCreate(['key' => 'hero_title'], ['value' => trim((string) ($hero['heading'] ?? ''))]);
         Setting::updateOrCreate(['key' => 'hero_subtitle'], ['value' => trim((string) ($hero['subtitle'] ?? ''))]);
 
