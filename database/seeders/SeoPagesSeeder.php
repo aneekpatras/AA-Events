@@ -27,12 +27,12 @@ class SeoPagesSeeder extends Seeder
                 'type' => 'landing',
                 'title' => 'Coffee Stall for Weddings in Lahore',
                 'heading' => 'A live coffee stall for your Lahore wedding',
-                'intro' => 'Fresh coffee, karak chai and cold drinks, made in front of your guests by a trained barista.',
+                'intro' => 'Fresh coffee, karak chai and cold drinks, made in front of your guests with our Nescafe coffee setup.',
                 'meta_title' => 'Coffee Stall for Weddings in Lahore | AA Events',
-                'meta_description' => 'Book a live coffee bar for your wedding in Lahore. Barista-made coffee, karak chai, iced teas and mocktails, set up beautifully at your venue.',
+                'meta_description' => 'Book a live coffee bar for your wedding in Lahore. Nescafe coffee, karak chai, iced teas and mocktails, set up beautifully at your indoor or outdoor venue.',
                 'content' => <<<'HTML'
 <h2>Coffee your guests can watch being made</h2>
-<p>Most wedding tables have the same drinks: a jug of juice and a tray of soft drinks. A live coffee stall gives your guests something different to enjoy and talk about. Our baristas make each cup fresh, so a cappuccino arrives hot and a cold drink arrives properly cold.</p>
+<p>Most wedding tables have the same drinks: a jug of juice and a tray of soft drinks. A live coffee stall gives your guests something different to enjoy and talk about. We make each Nescafe cup fresh, so a cappuccino arrives hot and a cold drink arrives properly cold.</p>
 <h2>A stall that sits well with your décor</h2>
 <p>Weddings are planned down to the last flower, so the stall should not look like an afterthought. We set up in maroon and gold with a clean, tidy counter that suits a marquee, a banquet hall or a private lawn. If you have a colour theme, tell us when you book and we will do our best to fit in.</p>
 <h2>More than coffee</h2>
@@ -126,9 +126,9 @@ HTML,
                 'type' => 'landing',
                 'title' => 'Coffee Stall for Corporate Events in Lahore',
                 'heading' => 'A professional coffee stall for corporate events in Lahore',
-                'intro' => 'Barista-made coffee, tea and cold drinks for launches, conferences, team days and university events.',
+                'intro' => 'Nescafe coffee, tea and cold drinks for launches, conferences, team days and university events.',
                 'meta_title' => 'Corporate Event Coffee Stall in Lahore | AA Events',
-                'meta_description' => 'A live barista coffee stall for corporate events, conferences and university events in Lahore. Punctual setup, tidy service and a drinks menu for everyone.',
+                'meta_description' => 'A live Nescafe coffee stall for corporate events, conferences and university events in Lahore. Punctual setup, tidy service and a drinks menu for everyone.',
                 'content' => <<<'HTML'
 <h2>Good coffee keeps an event moving</h2>
 <p>At a conference or product launch, people queue for coffee between sessions and talk while they wait. A live coffee stall turns that gap into a pleasant part of the day instead of a rush for a flask of lukewarm tea.</p>
@@ -153,7 +153,7 @@ HTML,
                 'heading' => 'A coffee and drinks stall for events in DHA, Lahore',
                 'intro' => 'Live coffee, chai and cold drinks for weddings, parties and corporate events across the DHA phases.',
                 'meta_title' => 'Coffee Stall in DHA Lahore | Weddings & Events | AA Events',
-                'meta_description' => 'Book a live coffee and drinks stall for your wedding, party or corporate event in DHA Lahore. Barista-made coffee, chai and mocktails at your venue.',
+                'meta_description' => 'Book a live coffee and drinks stall for your wedding, party or corporate event in DHA Lahore. Nescafe coffee, chai and mocktails at your indoor or outdoor venue.',
                 'content' => <<<'HTML'
 <h2>Events in DHA are about the details</h2>
 <p>DHA hosts some of the city's larger marquees, banquet halls and private lawns, and guests tend to notice the finer touches. A neat live coffee stall gives your event a talking point and gives guests a place to gather between the main courses and the music.</p>
@@ -172,16 +172,16 @@ HTML,
                 'type' => 'area',
                 'title' => 'Coffee Stall in Gulberg, Lahore',
                 'heading' => 'A coffee stall for events in Gulberg, Lahore',
-                'intro' => 'Barista-made coffee for launches, dinners and celebrations in the heart of the city.',
+                'intro' => 'Nescafe coffee for launches, dinners and celebrations in the heart of the city.',
                 'meta_title' => 'Coffee Stall in Gulberg Lahore | Events & Launches | AA Events',
-                'meta_description' => 'A live barista coffee stall for corporate events, launches and celebrations in Gulberg, Lahore. Punctual setup and a full coffee, chai and cold drinks menu.',
+                'meta_description' => 'A live Nescafe coffee stall for corporate events, launches and celebrations in Gulberg, Lahore. Punctual setup and a full coffee, chai and cold drinks menu.',
                 'content' => <<<'HTML'
 <h2>Right in the middle of the city</h2>
 <p>Gulberg is one of Lahore's busiest commercial and social districts, full of offices, boutiques, cafés and event spaces. That makes it a natural home for launches, brand events, gallery openings and smaller private celebrations.</p>
 <h2>Beat the traffic</h2>
 <p>Because Gulberg is so busy, we plan to arrive well before your guests, outside peak traffic where we can. Share the building or venue details and any loading rules when you book, and we will sort the timing with you.</p>
 <h2>Coffee for people who know coffee</h2>
-<p>Gulberg guests often have strong views on their coffee. Our baristas make espresso, long black, cappuccino and café latte to order, with karak chai and cold drinks for everyone who wants something else.</p>
+<p>Gulberg guests often have strong views on their coffee. We make Nescafe coffee to order, including cappuccino and café latte, with karak chai and cold drinks for everyone who wants something else.</p>
 HTML,
                 'faqs' => [
                     ['question' => 'Can you set up inside an office building or gallery?', 'answer' => 'Usually yes. Tell us about access, lifts and power when you book and we will confirm what works.'],
@@ -256,7 +256,7 @@ HTML,
                 'type' => 'area',
                 'title' => 'Coffee Stall in Cantt, Lahore',
                 'heading' => 'A coffee and drinks stall for events in Lahore Cantt',
-                'intro' => 'Barista coffee, chai and cold drinks for clubs, banquet halls and private events in the Cantonment.',
+                'intro' => 'Nescafe coffee, chai and cold drinks for clubs, banquet halls and private events in the Cantonment.',
                 'meta_title' => 'Coffee Stall in Cantt Lahore | Events & Weddings | AA Events',
                 'meta_description' => 'Live coffee and drinks stall for weddings, dinners and corporate events in Cantt, Lahore. Share venue and entry details early and we will plan around them.',
                 'content' => <<<'HTML'

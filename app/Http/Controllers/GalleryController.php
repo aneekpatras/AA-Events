@@ -14,7 +14,7 @@ class GalleryController extends Controller
             ->map(fn (GalleryImage $g) => [
                 'thumb' => asset('storage/'.($g->thumb_path ?: $g->path)),
                 'full' => asset('storage/'.$g->path),
-                'thumb_w' => min(600, (int) ($g->width ?: 600)),
+                'thumb_w' => min(800, (int) ($g->width ?: 800)),
                 'alt' => $g->alt_text ?: 'AA Events drinks stall at '.$this->label($g->event_type),
                 'type' => $g->event_type ?: 'other',
                 'w' => $g->width ?: 800,

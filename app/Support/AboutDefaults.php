@@ -25,7 +25,7 @@ class AboutDefaults
         return [
             ['title' => 'Before the event', 'text' => 'We confirm drinks and details with you.'],
             ['title' => 'Setup', 'text' => 'We arrive early and set up at your venue.'],
-            ['title' => 'Live service', 'text' => 'Our baristas make and serve every drink fresh.'],
+            ['title' => 'Live service', 'text' => 'Our team makes and serves every drink fresh, with Nescafe coffee.'],
             ['title' => 'Wrap-up', 'text' => 'We pack up and leave your space tidy.'],
         ];
     }

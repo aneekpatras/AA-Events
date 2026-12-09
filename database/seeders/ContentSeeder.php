@@ -18,7 +18,7 @@ class ContentSeeder extends Seeder
             ['How does pricing work?', 'Drinks are priced per cup (for example, Karak Chai is Rs. 200 and most other drinks are Rs. 300). Bulk discounts are available for bigger events: contact us for custom pricing.'],
             ['How far in advance should I book?', 'We recommend booking at least two weeks ahead, especially in wedding season. Last-minute requests are welcome too: send us a message on WhatsApp and we will do our best.'],
             ['Can you serve at any type of event?', 'Yes. Weddings, mehndi, barat, walima, engagements, birthdays, corporate events, university events and baby showers. Indoors or outdoors, we set up for them all.'],
-            ['Do you bring your own equipment and barista?', 'Yes. We bring the equipment, ingredients and trained staff. You only need to give us a small space and access to power at the venue.'],
+            ['Do you bring your own equipment and Nescafe coffee setup?', 'Yes. We bring the equipment, ingredients and trained staff. You only need to give us a small space and access to power at the venue.'],
             ['How do I confirm my booking?', 'Send the booking form, then we will contact you on WhatsApp to confirm details and the final price.'],
         ];
 

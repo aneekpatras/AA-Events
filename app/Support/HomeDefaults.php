@@ -30,7 +30,7 @@ class HomeDefaults
                 'eyebrow' => 'Good Drinks · Great Vibes · Always',
                 'heading' => 'Live Coffee & Drinks for Your Lahore Event',
                 'subtitle' => 'Fresh Drinks Happy Moments',
-                'text' => 'Barista-made coffee, chai and mocktails, served live at your event.',
+                'text' => 'Nescafe coffee, chai and mocktails, served live at indoor and outdoor events.',
                 'button1_label' => 'Book Your Event', 'button1_link' => '/book-now',
                 'button2_label' => 'View Menu', 'button2_link' => '/menu',
                 'badges' => ['Anywhere in Lahore', 'Min. {min_cups} cups', 'Bulk discounts available', 'Indoor & outdoor'],
@@ -44,10 +44,10 @@ class HomeDefaults
             'why' => [
                 'enabled' => true, 'eyebrow' => 'Why AA Events', 'heading' => 'The drinks your guests will talk about', 'intro' => '',
                 'cards' => [
-                    ['number' => '01', 'title' => 'Real baristas, live', 'text' => 'Every cup is made fresh in front of your guests.'],
+                    ['number' => '01', 'title' => 'Nescafe coffee, live', 'text' => 'Every cup is made fresh in front of your guests.'],
                     ['number' => '02', 'title' => 'A setup that looks good', 'text' => 'A clean maroon and gold stall that suits your décor.'],
                     ['number' => '03', 'title' => 'A menu for everyone', 'text' => 'Coffee, chai, iced teas, juices and mocktails.'],
-                    ['number' => '04', 'title' => 'We serve all of Lahore', 'text' => 'We arrive on time, with every drink fresh.'],
+                    ['number' => '04', 'title' => 'We serve all of Lahore', 'text' => 'Indoor or outdoor, we arrive on time with every drink fresh.'],
                 ],
             ],
             'how' => [

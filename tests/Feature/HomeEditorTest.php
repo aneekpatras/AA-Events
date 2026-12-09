@@ -80,7 +80,7 @@ class HomeEditorTest extends TestCase
         $html = $this->home();
 
         foreach (['Live Coffee & Drinks for Your Lahore Event', 'Good Drinks · Great Vibes · Always', 'Book Your Event', 'View Menu', 'Anywhere in Lahore', 'Freshly made, beautifully served',
-            'The drinks your guests will talk about', 'Real baristas, live', 'Three easy steps', 'Tell us about your event', "Moments we've served",
+            'The drinks your guests will talk about', 'Nescafe coffee, live', 'Three easy steps', 'Tell us about your event', "Moments we've served",
             'Planning an event in Lahore?', 'Frequently asked questions', 'What our customers say'] as $t) {
             if ($t === 'What our customers say') { continue; } // only when reviews exist
             $this->assertStringContainsString(e($t), $html, $t);
@@ -88,7 +88,7 @@ class HomeEditorTest extends TestCase
         $this->assertSame(1, preg_match_all('/<h1[\s>]/', $html), 'one H1');
         $this->assertSame(4, preg_match_all('/<article data-reveal class="group relative/', $html));
         $this->assertSame(3, preg_match_all('/<li data-reveal class="relative border/', $html));
-        $this->assertStringContainsString('placeholder-about.svg', $html, 'cup illustration fallback');
+        $this->assertStringContainsString('images/cta-bg.webp', $html, 'default CTA background');
 
         $this->assertLessThan($this->pos($html, 'The drinks your guests will talk about'), $this->pos($html, 'Freshly made, beautifully served'), 'Why AA Events is BELOW the menu preview');
         $this->assertLessThan($this->pos($html, 'Three easy steps'), $this->pos($html, 'The drinks your guests will talk about'), 'and above How it works');
@@ -100,7 +100,7 @@ class HomeEditorTest extends TestCase
         $d = Livewire::test(HomePage::class)->instance()->data;
 
         $this->assertSame('Live Coffee & Drinks for Your Lahore Event', $d['hero']['heading']);
-        $this->assertSame('Real baristas, live', array_values($d['why']['cards'])[0]['title']);
+        $this->assertSame('Nescafe coffee, live', array_values($d['why']['cards'])[0]['title']);
         $this->assertCount(4, $d['why']['cards']);
         $this->assertCount(3, $d['how']['steps']);
         $this->assertSame(['menu', 'why', 'how', 'gallery', 'testimonials', 'faq', 'cta', 'marquee'], array_slice(array_column($d['order'], 'key'), 0, 0) ?: array_column($d['order'], 'key') && false ?: ['menu', 'why', 'how', 'gallery', 'testimonials', 'faq', 'cta', 'marquee']);
@@ -266,7 +266,7 @@ class HomeEditorTest extends TestCase
         $html = $this->home();
         $this->assertMatchesRegularExpression('#<img src="[^"]*storage/home/[^"]+\.webp" alt="" aria-hidden="true" width="1800" height="1013" loading="lazy" decoding="async"#', $html);
         $this->assertStringContainsString('opacity: 0.7', $html);
-        $this->assertStringNotContainsString('placeholder-about.svg', $html);
+        $this->assertStringNotContainsString('images/cta-bg.webp', $html);
 
         $first = $cta['image'];
         $this->save(['cta' => ['image' => [UploadedFile::fake()->image('two.png', 800, 600)]]]);
@@ -277,7 +277,7 @@ class HomeEditorTest extends TestCase
         $this->save(['cta' => ['image' => []]]);
         $this->assertEmpty(app(HomeContent::class)->get()['sections']['cta']['image']);
         Storage::disk('public')->assertMissing($second);
-        $this->assertStringContainsString('placeholder-about.svg', $this->home());
+        $this->assertStringContainsString('images/cta-bg.webp', $this->home());
     }
 
     public function test_saving_other_text_keeps_the_cta_picture_and_wrong_files_are_refused(): void

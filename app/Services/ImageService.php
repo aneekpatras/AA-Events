@@ -13,8 +13,8 @@ use Intervention\Image\Laravel\Facades\Image;
 class ImageService
 {
     public const FULL_WIDTH = 1800;   // largest side of the big picture (lightbox)
-    public const THUMB_WIDTH = 600;   // grid thumbnail
-    public const QUALITY = 82;
+    public const THUMB_WIDTH = 800;   // grid thumbnail (sharp on 2x phone screens)
+    public const QUALITY = 85;
 
     /**
      * @param  string  $storedPath  path of the uploaded file on the public disk (e.g. gallery/incoming/abc.jpg)
@@ -29,7 +29,7 @@ class ImageService
         $storage->put("{$directory}/{$name}.webp", (string) $image->toWebp(self::QUALITY), 'public');
 
         $thumb = Image::read($storage->path($storedPath))->scaleDown(width: self::THUMB_WIDTH, height: self::THUMB_WIDTH);
-        $storage->put("{$directory}/thumbs/{$name}.webp", (string) $thumb->toWebp(78), 'public');
+        $storage->put("{$directory}/thumbs/{$name}.webp", (string) $thumb->toWebp(82), 'public');
 
         $storage->delete($storedPath); // the original upload is no longer needed
 

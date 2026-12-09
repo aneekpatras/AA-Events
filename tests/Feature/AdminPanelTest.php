@@ -348,7 +348,7 @@ class AdminPanelTest extends TestCase
         $this->assertStringEndsWith('.webp', $r['path']);
         $this->assertSame('image/webp', mime_content_type(Storage::disk('public')->path($r['path'])));
         $this->assertSame(1800, $r['width']);
-        $this->assertLessThanOrEqual(600, getimagesize(Storage::disk('public')->path($r['thumb_path']))[0]);
+        $this->assertLessThanOrEqual(800, getimagesize(Storage::disk('public')->path($r['thumb_path']))[0]);
     }
 
     public function test_small_images_are_not_enlarged(): void

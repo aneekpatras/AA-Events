@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $page?->meta_title ?: 'About AA Events | Live Coffee & Drinks Stall in Lahore')
-@section('description', $page?->meta_description ?: 'Meet AA Events, a Lahore-based live coffee, chai, juice and mocktail stall for weddings and events. Fresh drinks, trained baristas and a beautiful setup.')
+@section('description', $page?->meta_description ?: 'Meet AA Events, a Lahore-based live coffee, chai, juice and mocktail stall for weddings and events. Nescafe coffee service, fresh drinks and a beautiful setup, for indoor and outdoor events.')
 @if ($page?->og_image)@section('og_image', \App\Support\Seo::absolute('storage/'.$page->og_image))@endif
 
 @php

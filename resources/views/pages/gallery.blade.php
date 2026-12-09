@@ -82,10 +82,10 @@
             <ul x-show="tab === 'videos'" @if ($tab !== 'videos') x-cloak @endif class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite" data-video-grid>
                 @foreach ($videos as $video)
                     <li x-show="filter === 'all' || filter === '{{ $video['type'] }}'" x-transition.opacity>
-                        <div class="gallery-card relative aspect-video bg-coffee" x-data="videoCard(@js($video['src']), @js((bool) $video['poster']))">
-                            <video x-ref="v" muted loop playsinline controls preload="{{ $video['poster'] ? 'none' : 'metadata' }}"
+                        <div class="gallery-card relative mx-auto bg-coffee" :class="vertical ? 'aspect-[9/16]' : 'aspect-video'" :style="boxStyle" style="width: min(100%, calc(80vh * 9 / 16)); aspect-ratio: 9 / 16" x-data="videoCard(@js($video['src']), @js((bool) $video['poster']))">
+                            <video x-ref="v" muted loop playsinline controls preload="metadata"
                                    @if ($video['poster']) poster="{{ $video['poster'] }}" @endif
-                                   aria-label="{{ $video['alt'] }}" class="absolute inset-0 h-full w-full object-cover"></video>
+                                   aria-label="{{ $video['alt'] }}" class="absolute inset-0 h-full w-full object-contain"></video>
                         </div>
                         <p class="mt-2 text-sm text-coffee-soft">{{ $video['alt'] }}</p>
                     </li>

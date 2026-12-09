@@ -22,7 +22,7 @@ class MenuSeeder extends Seeder
             ['Mocktails', 'Alcohol-free drinks that feel like a celebration.', [
                 ['Mini Margarita', 300, 'A zesty, salt-rimmed mocktail with lime and ice.'],
             ]],
-            ['Coffee & Tea', 'Made fresh by our baristas, right at your event.', [
+            ['Coffee & Tea', 'Nescafe coffee and tea, made fresh right at your event.', [
                 ['Cappuccino', 300, 'Rich espresso with silky steamed milk and foam.'],
                 ['Café Latte', 300, 'Smooth espresso with creamy steamed milk.'],
                 ['Cardamom Coffee', 300, 'Our signature coffee with warm, aromatic cardamom.'],

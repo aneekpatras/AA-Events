@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Coffee Stall for Weddings & Events in Lahore | AA Events')
-@section('description', 'Live coffee, chai and mocktail stalls for weddings and events across Lahore. Fresh drinks, trained baristas and easy online booking.')
+@section('description', 'Nescafe coffee service, chai and mocktail stalls for indoor and outdoor weddings and events across Lahore. Easy online booking.')
 
 @php
     // Everything below the hero is edited in the control panel (Website > Home page). The original words are the defaults.

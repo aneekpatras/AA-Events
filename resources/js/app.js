@@ -120,6 +120,11 @@ Alpine.data('videoCard', (src, hasPoster) => ({
     inView: false,
     userPaused: false,
     ours: false, // true while WE pause it (so it is not counted as the visitor pausing)
+    vertical: true, // most of our clips are 9:16; corrected from the real size once the metadata is known
+    get boxStyle() {
+        // portrait: 9:16, never taller than 80vh, centred. landscape: 16:9 at the full card width.
+        return this.vertical ? 'width:min(100%,calc(80vh * 9 / 16));aspect-ratio:9/16' : 'width:100%;aspect-ratio:16/9';
+    },
     attach() {
         if (this.attached) return;
         this.attached = true;
@@ -152,6 +157,12 @@ Alpine.data('videoCard', (src, hasPoster) => ({
                 if (document.hidden) this.pause(); else if (this.inView && !this.userPaused) this.play();
             });
         }
+        const fit = () => { if (v.videoWidth && v.videoHeight) this.vertical = v.videoHeight > v.videoWidth; };
+        v.addEventListener('loadedmetadata', fit);
+        fit();
+        // one video at a time: when another one starts, pause this one
+        v.addEventListener('play', () => window.dispatchEvent(new CustomEvent('aa-playing', { detail: v })));
+        window.addEventListener('aa-playing', (e) => { if (e.detail !== v && !v.paused) this.pause(); });
         v.addEventListener('pause', () => { if (!this.ours && this.inView) this.userPaused = true; });
         // only one video can have sound at a time
         v.addEventListener('volumechange', () => { if (!v.muted) window.dispatchEvent(new CustomEvent('aa-unmuted', { detail: v })); });
@@ -234,7 +245,10 @@ function loadHeroVideo() {
         document.addEventListener('visibilitychange', () => playing && send(document.hidden ? 'pauseVideo' : 'playVideo'));
     };
 
-    start(); // right away (called on DOMContentLoaded): the safety rules above already returned for slow / data-saver / reduced-motion visitors
+    // Facade: the poster paints first; the heavy YouTube player is requested only after the page has loaded and the browser is idle,
+    // so it never competes with the poster, fonts and CSS. (Slow / data-saver / reduced-motion visitors already returned above.)
+    const later = () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 1500 }) : setTimeout(start, 300));
+    document.readyState === 'complete' ? later() : window.addEventListener('load', later, { once: true });
 }
 
 /* ---------- Self-hosted hero video: it already autoplays from the HTML; just fade it in once it is really playing ---------- */

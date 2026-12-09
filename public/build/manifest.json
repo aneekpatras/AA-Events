@@ -20,12 +20,12 @@
     "src": "node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-jdShGiUe.css",
+    "file": "assets/app-DoRUdly4.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-B14EefEb.js",
+    "file": "assets/app-8EattOOQ.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,

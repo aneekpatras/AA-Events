@@ -260,7 +260,7 @@ class DesignRoundTest extends TestCase
         $this->assertStringContainsString('lg:col-span-5', $section);
         $this->assertStringContainsString('motion-safe:hover:', $section, 'hover motion only when motion is allowed');
         $this->assertStringNotContainsString('lg:grid-cols-4', $section, 'no longer the generic 4-column icon grid');
-        foreach (['Real baristas, live', 'We serve all of Lahore', 'A menu for everyone', 'A setup that looks good'] as $title) {
+        foreach (['Nescafe coffee, live', 'We serve all of Lahore', 'A menu for everyone', 'A setup that looks good'] as $title) {
             $this->assertStringContainsString($title, $section);
         }
     }

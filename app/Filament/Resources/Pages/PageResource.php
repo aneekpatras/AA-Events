@@ -64,7 +64,7 @@ class PageResource extends Resource
                         ->disk('public')->directory('about/incoming')->visibility('public')->maxSize(12288)->maxFiles(1)
                         ->helperText('A tall (portrait) photo looks best, for example of you or your team at work. Up to 12 MB.'),
                     TextInput::make('extras.image_alt')->label('Describe the main picture (for screen readers and Google)')->maxLength(160)
-                        ->helperText('One short sentence. Example: "Our barista making a cappuccino at a wedding in DHA".'),
+                        ->helperText('One short sentence. Example: "Our team serving Nescafe coffee at a wedding in DHA".'),
                     FileUpload::make('extras.image2')->label('Second picture (optional)')->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                         ->disk('public')->directory('about/incoming')->visibility('public')->maxSize(12288)->maxFiles(1)
                         ->helperText('Shown as a small picture over the corner of the main one. Leave empty to skip.'),

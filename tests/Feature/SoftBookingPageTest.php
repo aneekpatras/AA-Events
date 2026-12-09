@@ -231,7 +231,7 @@ class SoftBookingPageTest extends TestCase
         (include base_path('database/migrations/2026_12_05_000012_shorter_default_copy.php'))->up();
 
         $saved = json_decode(Setting::where('key', 'home_content')->value('value'), true);
-        $this->assertSame('Barista-made coffee, chai and mocktails, served live at your event.', $saved['hero']['text'], 'an untouched default is shortened');
+        $this->assertSame('Nescafe coffee, chai and mocktails, served live at indoor and outdoor events.', $saved['hero']['text'], 'an untouched default is shortened');
         $this->assertSame('<p>Tell us your date and venue. We handle the drinks.</p>', $saved['cta']['text']);
         $this->assertSame('MY OWN MENU INTRO', $saved['menu']['intro'], 'edited text stays');
         $this->assertSame('My own note', Setting::where('key', 'estimate_note')->value('value'));

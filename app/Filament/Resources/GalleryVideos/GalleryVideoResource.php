@@ -51,7 +51,7 @@ class GalleryVideoResource extends Resource
                 ->disk('public')->directory(GalleryVideo::INCOMING)->visibility('public')->maxSize(8192)
                 ->helperText('Shown before the video plays. It is resized and made web-ready for you. Without one, the first frame is shown.'),
             TextInput::make('alt_text')->label('Title / short description')->maxLength(160)
-                ->helperText('Example: "Barista pouring latte art at a wedding in DHA".'),
+                ->helperText('Example: "Nescafe coffee being served at a wedding in DHA".'),
             Select::make('event_type')->label('Type of event')->options(EventType::options())->native(false)
                 ->helperText('Visitors can filter the gallery by this.'),
             Toggle::make('is_active')->label('Show on the website')->default(true),

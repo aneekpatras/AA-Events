@@ -170,7 +170,7 @@ class AboutEditableTest extends TestCase
 
     public function test_an_upload_is_converted_to_webp_resized_and_shown_lazy_with_size_and_alt_text(): void
     {
-        $this->save(['image' => [UploadedFile::fake()->image('team.jpg', 3000, 2000)], 'image_alt' => 'Our barista at a mehndi'])->assertHasNoFormErrors();
+        $this->save(['image' => [UploadedFile::fake()->image('team.jpg', 3000, 2000)], 'image_alt' => 'Our team at a mehndi'])->assertHasNoFormErrors();
 
         $x = $this->about->extras;
         $this->assertStringStartsWith('about/', $x['image']);
@@ -183,7 +183,7 @@ class AboutEditableTest extends TestCase
 
         $html = $this->page();
         $this->assertStringContainsString('storage/'.$x['image'], $html);
-        $this->assertMatchesRegularExpression('#<img src="[^"]*storage/about/[^"]+\.webp" alt="Our barista at a mehndi" width="1800" height="1200"\s+loading="lazy" decoding="async"#', $html);
+        $this->assertMatchesRegularExpression('#<img src="[^"]*storage/about/[^"]+\.webp" alt="Our team at a mehndi" width="1800" height="1200"\s+loading="lazy" decoding="async"#', $html);
         $this->assertStringNotContainsString('placeholder-about.svg', $html);
     }
 
