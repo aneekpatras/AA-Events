@@ -26,3 +26,5 @@ yarn-error.log
 
 /vendor.zip
 /public/build.zip
+
+/.omc
